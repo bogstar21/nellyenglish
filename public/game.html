@@ -2,7 +2,7 @@
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1a1c2c;font:22px VT323,monospace;color:#2b2d42}
-canvas#c{width:100vw;height:100vh;object-fit:contain;image-rendering:pixelated}
+canvas#c{width:100vw;height:100vh;object-fit:contain;image-rendering:auto}
 button,a{font:inherit;background:#fffdf7;color:#2b2d42;border:3px solid #2b2d42;padding:2px 10px;cursor:pointer;text-decoration:none}
 button:focus,a:focus{outline:4px solid #0095f6}
 .box{position:fixed;background:#fffdf7;border:4px solid #2b2d42;padding:8px 14px}
@@ -14,7 +14,7 @@ button:focus,a:focus{outline:4px solid #0095f6}
 #pad,#act{display:none;position:fixed;bottom:16px;opacity:.7;touch-action:none}#pad{left:12px;grid-template-columns:repeat(3,52px);grid-auto-rows:52px}#act{right:16px;width:90px;height:90px}
 @media(pointer:coarse){#pad{display:grid}#act{display:block}}
 </style>
-<canvas id="c" width="480" height="270"></canvas><div id="hud" class="box">Loading…</div>
+<canvas id="c" width="960" height="540"></canvas><div id="hud" class="box">Loading…</div>
 <div id="top"><button id="mute">Sound on</button><button id="mb">Map (M)</button><button id="qb">Quests (Q)</button><button id="ib">Bag (I)</button><a href="/">← Back to Nelly’s English</a></div>
 <div id="dlg" class="box" hidden><canvas id="face" width="16" height="22"></canvas><div style="flex:1"><b id="who"></b><div id="txt"></div><div id="opts"></div></div></div>
 <div id="modal" class="box" hidden></div>
@@ -22,6 +22,7 @@ button:focus,a:focus{outline:4px solid #0095f6}
 <div id="pad"><i></i><button data-k="arrowup">▲</button><i></i><button data-k="arrowleft">◀</button><i></i><button data-k="arrowright">▶</button><i></i><button data-k="arrowdown">▼</button></div><button id="act">ACTION</button>
 <script>
 const $=s=>document.querySelector(s),g=$('#c').getContext('2d'),tok=localStorage.getItem('nt');if(!tok)location='/';
+g.scale(2,2); // crisp 960x540 rendering with exact 480x270 game logic coordinates
 let S,R,keys={},muted=false,ac,typing,fade=0,near;
 const QN={q1_welcome:['Welcome to school','Get your ID on the courtyard bench, then see Elena in the hallway.',15],q2_library_book:['The missing book','Help Clara in the library and answer Mateo.',20],q3_cafeteria_order:['Polite order','Order from David in the cafeteria, then help Lucía.',20],q4_english_quiz:['English challenge','Answer Teacher Ana in English class.',0],q5_music_stage:['Party playlist','Help Hugo in the music room.',20],q6_art_room_colors:['Colors of Valencia','Bring Marta the sun color and the sea color.',20],q7_final_showcase:['School showcase','Meet Sofi and Elena in the courtyard.',50]};
 const on=q=>S.quests[q]=='active'&&(q!='q7_final_showcase'||allDone()),allDone=()=>Object.keys(QN).every(k=>k=='q7_final_showcase'||ok(k)),ok=q=>S.quests[q]=='done',F=k=>S.flags[k];
@@ -36,15 +37,13 @@ function badge(b){if(!S.badges.includes(b))S.badges.push(b)}
 function start(...q){q.forEach(k=>{if(!ok(k))S.quests[k]='active'});save()}
 function done(q,b){if(ok(q))return;S.quests[q]='done';if(b)badge(b);pts(QN[q][2]);if(allDone())start('q7_final_showcase')}
 function hud(){$('#hud').innerHTML=`Nelly · ${ROOMS[S.room].n}<br>⭐ ${base} · Quests ${Object.keys(QN).filter(ok).length}/14<br>Time left today: ${left()}`}
-/* dialog */
 function close(){$('#dlg').hidden=true;clearInterval(typing)}
 function say(n,t,o){o=o||[['OK',null]];const d=$('#dlg'),b=$('#opts');d.hidden=false;keys={};$('#who').textContent=n;b.innerHTML='';
 const f=$('#face').getContext('2d');f.clearRect(0,0,16,22);const p=NPC.find(a=>a[0]==n);person(f,8,21,p?p[4]:'#ee2a7b');
 let i=0;clearInterval(typing);$('#txt').textContent='';typing=setInterval(()=>{$('#txt').textContent=t.slice(0,++i);if(i>=t.length){clearInterval(typing);o.forEach(([l,fn])=>{const e=document.createElement('button');e.textContent=l;e.onclick=()=>{close();beep(520);fn&&fn()};b.append(e)});b.firstChild.focus()}},18)}
 const retry=(n,h,back)=>()=>say(n,h,[['Try again',back]]);
 function quiz(n,list,end,i=0){if(i==list.length)return end();const [key,q,a,h,flip]=list[i];if(F(key))return quiz(n,list,end,i+1);const o=[[a[0],()=>{flag(key);if(a[1])pts(a[1]);quiz(n,list,end,i+1)}],[h[0],retry(n,h[1],()=>quiz(n,list,end,i))]];say(n,q,flip?o.reverse():o)}
-/* people: name,room,x,y,color */
-const NPC=[['Sofi','courtyard',190,150,'#0095f6'],['Leo','courtyard',390,110,'#e8702a'],['Max','courtyard',110,200,'#8a5a2b'],['Elena','hallway',190,110,'#6b4c9a'],['Paco','hallway',330,190,'#5d6d7e'],['Clara','library',130,120,'#a23e48'],['Mateo','library',300,185,'#2e7d5b'],['Marta','art_room',240,100,'#c2497a'],['Valentina','art_room',370,190,'#d99a00'],['Hugo','music_room',170,130,'#222a5c'],['Carlos','music_room',330,130,'#444'],['Ana','classroom',240,70,'#2e7d32'],['David','cafeteria',240,150,'#eee'],['Lucía','cafeteria',360,185,'#ee7aa0']];
+const NPC=[['Sofi','courtyard',190,150,'#0095f6'],['Leo','courtyard',390,110,'#e8702a'],['Max','courtyard',110,200,'#8a5a2b'],['Elena','hallway',190,110,'#6b4c9a'],['Paco','hallway',330,190,'#5d6d7e'],['Clara','library',130,120,'#a23e48'],['Mateo','library',300,185,'#2e7d5b'],['Marta','art_room',240,100,'#c2497a'],['Valentina','art_room',370,190,'#d99a00'],['Hugo','music_room',170,130,'#222a5c'],['Carlos','music_room',330,130,'#444'],['Ana','classroom',240,70,'#2e7d32'],['David','cafeteria',240,150,'#e0e0e0'],['Lucía','cafeteria',360,185,'#ee7aa0']];
 const talk={
 Sofi(){if(ok('q7_final_showcase'))return say('Sofi','Today was amazing, Nelly!');if(on('q7_final_showcase'))return finale();if(F('met_sofi'))return say('Sofi',ok('q1_welcome')?'You are doing great!':'Your ID is on the bench. Elena is inside, past English class.');const go=t=>()=>{flag('met_sofi');say('Sofi',t)};say('Sofi','Hey Nelly! Good morning! Are you ready for a big day at EPLA?',[['Yes! I am ready! Let’s go!',go('That’s the spirit! Grab your Student ID from the bench, then say hi to Principal Elena inside.')],['I am a little tired today.',go('Haha, me too! Grab your Student ID on the bench and let’s get some energy!')]])},
 Elena(){if(on('q7_final_showcase'))return finale();if(ok('q1_welcome'))return say('Elena','Have a wonderful day, Nelly!');say('Elena','Hello, Nelly! Welcome. Do you have your Student ID?',[S.inventory.includes('student_id')?['Yes, here it is!',()=>{item('notebook');start('q2_library_book','q3_cafeteria_order','q4_english_quiz',...EXTRA.map(e=>e[1]));done('q1_welcome');say('Elena','Wonderful! Visit the Library, order politely in the Cafeteria, and see Teacher Ana. Good luck!')}]:['Oh, I forgot it outside.',()=>say('Elena','No problem! It is on the bench in the Courtyard. Bring it back!')]])},
@@ -61,7 +60,6 @@ Paco(){say('Paco','Did you know you can press Q to see your quests?')},
 Valentina(){say('Valentina','I love painting. What is your favorite color?')},
 Carlos(){say('Carlos','Music helps you learn English. Sing along!')}};
 function finale(){const e=()=>{done('q7_final_showcase','EPLA Superstar');show(`<h2>EPLA Superstar, Nelly! 🎉🎊</h2><p>Points: ${base}<br>Quests: 14/14<br>Badges: ${S.badges.join(', ')}</p><a href="/">Save and return to feed</a>`)};say('Sofi','Nelly!! You helped the whole school and spoke amazing English all day!',[['Next',()=>say('Elena','We are so proud of you. Here is your EPLA Superstar certificate!',[['Thank you! Today was the best day ever!',e],['I love learning English with my friends!',e]])]])}
-/* rooms: [color,x,y,w,h,solid] ; doors: side->room */
 const many=(n,f)=>[...Array(n)].map((_,i)=>f(i));
 const ROOMS={
 courtyard:{n:'Courtyard',f:'#d9b382',d:{up:'classroom',down:'cafeteria'},p:[['#f4f1ea',0,0,220,55,1],['#f4f1ea',260,0,220,55,1],...many(8,i=>['#8b7d6b',i*60+14,18,32,37]),['#7fa65a',40,95,110,60],['#bdb9ad',85,75,20,55,1],['#4d86c6',330,70,130,90],['#c2694f',60,235,80,10,1],['#2f6b3f',20,75,22,30,1],['#2f6b3f',290,190,28,36,1]]},
@@ -75,12 +73,11 @@ const SPOT={courtyard:[['id',100,240,'Bench']],library:[['wrong',95,78,'Shelf A'
 function use(s){if(s=='id'){if(F('id'))return say('Nelly','Just a bench.');flag('id');item('student_id');pts(5);return say('Nelly','You found: Student ID Card!')}
 if(s=='wrong')return say('Nelly','Just math books here. Try another shelf!');
 if(s=='book'){if(!on('q2_library_book')||F('found_lost_book'))return say('Nelly','Lots of good books.');flag('found_lost_book');pts(5);return say('Nelly','You found the Blue Dictionary!')}
-if(s=='board')return show('<h2>School photos</h2>'+many(4,i=>`<canvas width="96" height="54" data-p="${i+1}" style="width:100%;image-rendering:pixelated"></canvas>`).join('')+'<p>Our school. Our friends.</p>',()=>document.querySelectorAll('[data-p]').forEach(c=>{const m=new Image;m.onload=()=>{const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(m,0,0,96,54)};m.onerror=()=>c.remove();m.src=`assets/photos/${c.dataset.p}.jpg`}));
+if(s=='board')return show('<h2>School photos</h2><p>Our school. Our friends.</p>');
 if(on('q6_art_room_colors')&&(s=='yellow'||s=='blue')){flag(s);return say('Nelly',`You picked up the ${s} paint!`)}say('Nelly',`This is ${s} paint.`)}
 function show(h,f){close();const m=$('#modal');m.innerHTML=h+'<p><button>Close</button></p>';m.hidden=false;m.querySelector('button').onclick=()=>m.hidden=true;f&&f();m.querySelector('button').focus()}
 const log=()=>S&&show('<h2>Quests</h2>'+Object.entries(QN).map(([k,[n,t]])=>`<p>${ok(k)?'✓':on(k)?'!':'🔒'} <b>${n}</b><br>${t}</p>`).join(''));
 const bag=()=>S&&show(`<h2>Bag</h2><p>${S.inventory.join(', ').replaceAll('_',' ')||'Empty'}</p><h2>Badges</h2><p>${S.badges.join(', ')||'None yet'}</p>`);
-/* new wing: room, quest, teacher, color, title, questions [q,right,wrong,hint] */
 const EXTRA=[
 ['cloister','q8','Padre Luis','#6d4c2f','Cloister garden',[['A tree is a…','plant','animal','Trees grow in the ground.'],['The statue is ___ the garden.','in','at to','We say “in the garden”.'],['The opposite of “old” is…','new','big','Think about a phone you just bought.']]],
 ['auditorium','q9','Rosa','#8e3b60','On stage',[['Nice to ___ you.','meet','know','We say it the first time.'],['I ___ fourteen years old.','am','have','In English, age uses “be”.'],['People clap ___ the show.','after','under','It means when it ends.']]],
@@ -91,7 +88,6 @@ const EXTRA=[
 ['dining','q14','Cook Pilar','#b9770e','Lunch time',[['Can I have ___ apple?','an','a','Apple starts with a vowel.'],['How ___ water do you want?','much','many','You cannot count water.'],['This paella is ___!','delicious','boring','Good food is…']]]];
 EXTRA.forEach(([room,id,n,c,title,qs])=>{QN[id]=[title,'Answer '+n+' in the '+room+'.',30];NPC.push([n,room,240,115,c]);
 talk[n]=()=>{if(S.quests[id]=='locked')return say(n,'Meet Principal Elena first.');if(ok(id))return say(n,'Great job, Nelly!');quiz(n,qs.map(([q,a,w,h],i)=>[id+'_'+i,q,[a],[w,h],i%2==0]),()=>{done(id,title);say(n,'Excellent! You finished “'+title+'”.')})}});
-/* map */
 const links=(a,side,b)=>{const back={up:'down',down:'up',left:'right',right:'left'}[side];ROOMS[a].d[side]=b;ROOMS[b].d[back]=a};
 Object.assign(ROOMS,{
 cloister:{n:'Cloister',f:'#d9a982',d:{},p:[['#eee9e0',0,0,480,55,1],...many(7,i=>['#c9a66b',20+i*66,20,46,35]),...many(7,i=>['#8d8578',28+i*66,30,30,25]),['#6f9a4c',90,165,300,55],['#cfcbc0',226,150,28,45,1],['#2f6b3f',120,175,30,25,1],['#2f6b3f',330,175,30,25,1]]},
@@ -106,14 +102,125 @@ const got=k=>k in S.flags,roomTasks=k=>{const ids=NPC.filter(a=>a[1]==k).map(a=>
 const pct=a=>Math.round(a.filter(Boolean).length/a.length*100);
 function map(){if(!S)return;const pos={courtyard:[0,0]},list=['courtyard'];for(const k of list){for(const [s,t] of Object.entries(ROOMS[k].d))if(!pos[t]){const [x,y]=pos[k];pos[t]=[x+(s=='right')-(s=='left'),y+(s=='down')-(s=='up')];list.push(t)}}
 show(`<h2>School map: ${pct(list.flatMap(roomTasks))}% completed</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:17px;text-align:center">${list.map(k=>{const [x,y]=pos[k],p=pct(roomTasks(k));return `<div style="grid-area:${y+4}/${x+3};border:3px solid ${k==S.room?'#ee2a7b':'#2b2d42'};background:${p==100?'#a8dca0':p?'#ffe3a0':'#ddd'}">${S.visited.includes(k)?ROOMS[k].n:'?'}<br>${p}%</div>`}).join('')}</div><p>Visit each room, find its ⭐ and finish its tasks. Pink border: you are here.</p>`)}
-/* daily limit */
 const LIMIT=1800;let today,locked=false;
 function newDay(d){if(!d)return;today=d;if(S.day!=d){S.day=d;S.used=0;locked=false;$('#lock').hidden=true}}
 const left=()=>{const s=Math.max(0,LIMIT-S.used);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
 function tick(){if(!S||document.hidden||locked)return;if(S.used<LIMIT)S.used++;hud();if(S.used==LIMIT-300)say('Elena','Five minutes left for today, Nelly!');if(S.used>=LIMIT){locked=true;keys={};close();$('#modal').hidden=true;$('#lock').hidden=false;save()}}
-/* drawing */
-function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x|0,y|0,w,h)}
-function person(c,x,y,col,step=0){rect(c,x-6,y-20,12,11,'#2b2d42');rect(c,x-4,y-16,8,7,'#f1c49b');rect(c,x-6,y-9,12,7,col);rect(c,x-4,y-2,3,3-step,'#2b2d42');rect(c,x+1,y-2,3,2+step,'#2b2d42')}
+
+/* Crisp 16-bit style drawing helpers */
+function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function arch(c,x,y,w,h,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y+h);c.lineTo(x,y+w/2);c.arc(x+w/2,y+w/2,w/2,Math.PI,0);c.lineTo(x+w,y+h);c.closePath();c.fill()}
+function drawRoomBg(k){
+  const cur=ROOMS[k];
+  rect(g,0,0,480,270,cur.f);
+  if(k=='auditorium'){
+    // Wood panelled back wall & stage matching photo
+    rect(g,0,0,480,96,'#a36b32');
+    rect(g,0,0,480,14,'#d9d9d9');
+    rect(g,40,22,400,74,'#b57a3c');
+    rect(g,120,24,18,64,'#8c5828'); // left door
+    rect(g,342,24,18,64,'#8c5828'); // right door
+    rect(g,165,24,150,64,'#a86e34'); // center wood panel
+    rect(g,16,32,20,38,'#d9e6f2'); // left window
+    rect(g,444,32,20,38,'#d9e6f2'); // right window
+    rect(g,60,82,360,18,'#915c2a'); // stage front
+    rect(g,88,60,16,28,'#cfd4da'); // podium
+    // Two banks of wooden seats with center aisle
+    for(let row=0;row<5;row++){
+      const y=126+row*26;
+      rect(g,28,y,182,16,'#c8965a');rect(g,28,y,182,4,'#e0b47c');
+      rect(g,270,y,182,16,'#c8965a');rect(g,270,y,182,4,'#e0b47c');
+    }
+    rect(g,216,100,48,170,'#e8cfa8'); // aisle carpet
+  }else if(k=='cloister'){
+    // White upper facade, green-framed tall windows, sandstone arches & statue
+    rect(g,0,0,480,92,'#d9d7d2');
+    rect(g,0,90,480,4,'#bdb8ae');
+    for(let i=0;i<6;i++){
+      const wx=30+i*74;
+      rect(g,wx,12,26,56,'#5c6468');
+      rect(g,wx+3,15,9,24,'#9aa6ab');rect(g,wx+14,15,9,24,'#9aa6ab');
+      rect(g,wx+3,41,9,24,'#9aa6ab');rect(g,wx+14,41,9,24,'#9aa6ab');
+    }
+    for(let i=0;i<5;i++){
+      const ax=18+i*92;
+      arch(g,ax,42,74,56,'#c9a66b');
+      arch(g,ax+7,48,60,50,'#7b746a');
+    }
+    // Garden bed & statue in center
+    rect(g,90,165,300,56,'#6f9a4c');
+    rect(g,90,165,300,4,'#537836');
+    rect(g,226,150,28,44,'#bfbab0');rect(g,231,132,18,22,'#d2cdc4'); // statue
+    rect(g,120,175,30,26,'#2f6b3f');rect(g,330,175,30,26,'#2f6b3f');
+  }else if(k=='courts'){
+    // Aerial-style blue basketball court, terracotta red handball court, green building roof
+    rect(g,0,0,480,52,'#2f6b53'); // green roof
+    rect(g,0,48,480,26,'#d8dce0'); // white facade
+    for(let i=0;i<14;i++) rect(g,18+i*32,54,14,14,'#3c474f');
+    rect(g,60,86,175,84,'#5689b8'); // blue court
+    g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(64,90,167,76);
+    g.beginPath();g.arc(147,128,14,0,Math.PI*2);g.stroke();
+    rect(g,250,86,175,84,'#a8645a'); // red court
+    g.strokeRect(254,90,167,76);
+    g.beginPath();g.arc(337,128,14,0,Math.PI*2);g.stroke();
+    rect(g,120,180,240,70,'#6fa587'); // green court
+    g.strokeRect(124,184,232,62);
+    rect(g,239,184,2,62,'#fff');
+  }else if(k=='pabellon'){
+    // Cream Pabellón building with sign & green/grey court
+    rect(g,0,0,480,68,'#e5dac7');
+    rect(g,0,0,480,14,'#567363'); // green roof
+    g.fillStyle='#2b2d42';g.font='bold 16px sans-serif';g.textAlign='center';
+    g.fillText('PABELLÓN',240,38);
+    g.font='10px sans-serif';g.fillText('Bodas de Oro',240,51);
+    rect(g,40,58,400,20,'#3b4b57'); // glass doors
+    for(let i=0;i<10;i++) rect(g,44+i*39,60,34,16,'#6f8799');
+    rect(g,0,108,480,162,'#8d919c');
+    rect(g,60,126,360,120,'#639c80'); // green sports floor
+    g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(64,130,352,112);
+    rect(g,239,130,2,112,'#fff');
+    rect(g,60,92,70,16,'#c2694f');rect(g,350,92,70,16,'#c2694f');
+  }else if(k=='cafeteria'){
+    // White wall, blue/white diamond tile band, stainless steel counter, speckled terrazzo floor
+    rect(g,0,0,480,52,'#eceae4');
+    for(let x=0;x<480;x+=16){
+      rect(g,x,32,16,16,'#e8e8e8');
+      g.fillStyle=(x/16)%2?'#364968':'#5c7296';
+      g.beginPath();g.moveTo(x+8,32);g.lineTo(x+16,40);g.lineTo(x+8,48);g.lineTo(x,40);g.closePath();g.fill();
+    }
+    rect(g,100,108,280,28,'#aeb6bf'); // stainless steel counter
+    rect(g,100,108,280,5,'#d6dde3');
+    rect(g,115,118,40,14,'#8d99a6');rect(g,220,118,60,14,'#8d99a6');
+    rect(g,90,170,50,30,'#fff');rect(g,335,195,50,30,'#fff');
+  }else if(k=='library'){
+    // Wooden bookshelves packed with colorful spines + bright white windows + study tables
+    rect(g,0,0,480,76,'#c4a889');
+    for(let i=0;i<3;i++){
+      const sx=20+i*104;
+      rect(g,sx,14,94,58,'#7d4b2a');
+      for(let r=0;r<4;r++){
+        for(let c=0;c<10;c++){
+          rect(g,sx+4+c*8.6,18+r*13,7,11,['#a33','#356','#d8c8a0','#4a7a5c','#744b7a'][(r+c+i)%5]);
+        }
+      }
+    }
+    rect(g,342,14,120,54,'#f4f7fa'); // bright windows
+    g.strokeStyle='#bbb';g.lineWidth=1;g.strokeRect(342,14,58,54);g.strokeRect(404,14,58,54);
+    rect(g,90,148,90,32,'#c9935f');rect(g,290,145,90,32,'#c9935f');
+  }else{
+    for(let x=0;x<480;x+=32)rect(g,x,0,1,270,'#0001');
+    cur.p.forEach(([c,x,y,w,h])=>rect(g,x,y,w,h,c));
+  }
+}
+
+function person(c,x,y,col,step=0){
+  c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(x,y+1,6,2.5,0,0,Math.PI*2);c.fill();
+  rect(c,x-5,y-19,10,9,'#2b2d42'); // hair
+  rect(c,x-4,y-16,8,7,'#f2c59c'); // face
+  rect(c,x-2.5,y-13,1.5,1.5,'#2b2d42');rect(c,x+1,y-13,1.5,1.5,'#2b2d42'); // eyes
+  rect(c,x-5.5,y-9,11,7,col); // shirt
+  rect(c,x-4,y-2,3,3-step,'#2b2d42');rect(c,x+1,y-2,3,2+step,'#2b2d42'); // legs
+}
 function mark(n){const m={Sofi:on('q7_final_showcase')||!F('met_sofi')?'!':'',Elena:on('q1_welcome')?(F('id')?'!':'?'):'',Clara:on('q2_library_book')?(F('found_lost_book')?'?':'!'):'',Mateo:F('mateo')?'✓':'!',David:on('q3_cafeteria_order')?(F('ordered_horchata')?'?':'!'):'',Lucía:on('q3_cafeteria_order')&&F('ordered_horchata')?'!':'',Ana:on('q4_english_quiz')?'!':'',Hugo:on('q5_music_stage')?'!':'',Marta:on('q6_art_room_colors')?'!':'',Leo:F('hoop')?'✓':'!'}[n];const q={Sofi:'q7_final_showcase',Elena:'q1_welcome',Clara:'q2_library_book',David:'q3_cafeteria_order',Ana:'q4_english_quiz',Hugo:'q5_music_stage',Marta:'q6_art_room_colors'}[n];return m||(q&&ok(q)?'✓':'')}
 const folk=()=>NPC.filter(a=>a[1]==S.room).concat(S.room=='courtyard'&&on('q7_final_showcase')?[['Elena','courtyard',240,150,'#6b4c9a']]:[]);
 const hit=(x,y)=>x<8||x>472||y<30||y>266||ROOMS[S.room].p.some(([,a,b,w,h,s])=>s&&x+5>a&&x-5<a+w&&y>b&&y-6<b+h);
@@ -121,7 +228,7 @@ const DOOR={up:[220,0,40,14,240,240],down:[220,256,40,14,240,85],left:[0,120,14,
 let walk=0;function loop(){const r=ROOMS[S.room];
 if(!locked&&$('#dlg').hidden&&$('#modal').hidden){const dx=!!(keys.d||keys.arrowright)-!!(keys.a||keys.arrowleft),dy=!!(keys.s||keys.arrowdown)-!!(keys.w||keys.arrowup);const v=keys.shift?3:2;walk=dx||dy?walk+1:0;if(!hit(S.x+dx*v,S.y))S.x+=dx*v;if(!hit(S.x,S.y+dy*v))S.y+=dy*v;
 for(const k in r.d){const [x,y,w,h]=DOOR[k];if(S.x>x-8&&S.x<x+w+8&&S.y>y-8&&S.y<y+h+22){const to=r.d[k],back=DOOR[k];S.room=to;S.x=back[4];S.y=back[5];if(to=='classroom'&&k=='down')S.y=80;fade=1;keys={};hud();save();break}}}
-const cur=ROOMS[S.room];rect(g,0,0,480,270,cur.f);for(let x=0;x<480;x+=32)rect(g,x,0,1,270,'#0001');cur.p.forEach(([c,x,y,w,h])=>rect(g,x,y,w,h,c));
+const cur=ROOMS[S.room];drawRoomBg(S.room);
 for(const k in cur.d){const [x,y,w,h]=DOOR[k];rect(g,x,y,w,h,'#2b2d42')}
 g.font='10px VT323,monospace';g.textAlign='center';near=null;let best=34;
 const see=(x,y,fn)=>{const d=Math.hypot(S.x-x,S.y-y);if(d<best){best=d;near=fn}};

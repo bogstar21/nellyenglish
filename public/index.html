@@ -3,66 +3,100 @@
 <head>
 <meta charset="utf-8">
 <title>Nelly’s English</title>
-<meta name="claude:search" content="An Instagram-style English practice app for a 14-year-old at A1-A2 level. It has a photo feed where you write titles and comments, story circles that open chat dialogs with two answer choices, an emoji guessing game with three options, and a tab to write and send a short themed message. Looks like Instagram, with light and dark modes, points, followers and levels.">
+<meta name="claude:search" content="An Instagram-style English practice app for a 14-year-old at A1-A2 level. It has a photo feed where you write titles and comments, story circles that open chat dialogs with two answer choices, an emoji guessing game with three options, and a tab to write and send a short themed message. Crisp white Instagram theme with points, followers and levels.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#fff;--text:#262626;--mute:#737373;--line:#dbdbdb;--soft:#f2f2f2;--blue:#0095f6;--red:#ed4956;--ok:#d9f7e6;--bad:#fde1e4;--ring:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--text:#f5f5f5;--mute:#a8a8a8;--line:#262626;--soft:#1c1c1c;--ok:#12382a;--bad:#3d1a20;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#000;--text:#f5f5f5;--mute:#a8a8a8;--line:#262626;--soft:#1c1c1c;--ok:#12382a;--bad:#3d1a20;color-scheme:dark}
+:root{
+  --bg:#ffffff;
+  --text:#000000;
+  --mute:#737373;
+  --line:#dbdbdb;
+  --soft:#efefef;
+  --blue:#0095f6;
+  --blue-hover:#1877f2;
+  --red:#ed4956;
+  --ok:#e6f7ed;
+  --bad:#fde8ea;
+  --ring:linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-main{max-width:470px;margin:0 auto;padding-bottom:80px}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;font:400 29px "Snell Roundhand","Segoe Script","Brush Script MT",cursive}
-.stats{text-align:right;font-size:12px;color:var(--mute)}.stats b{color:var(--text);font-size:14px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:470px;margin:0 auto;padding-bottom:72px;background:var(--bg);min-height:100vh}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font:400 26px/1 "Snell Roundhand","Segoe Script","Brush Script MT",cursive;color:#000;letter-spacing:.2px;white-space:nowrap}
+.rpg-btn{background:#ee2a7b;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.rpg-btn:hover{opacity:.92}
+.stats{text-align:right;font-size:11px;color:var(--mute);line-height:1.35;white-space:nowrap}
+.stats b{color:var(--text);font-size:12px;font-weight:600}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;max-width:118px;background:none;border:0;color:var(--mute);font:inherit;font-size:11px;padding:8px 2px}
-nav button span{display:block;font-size:24px;filter:grayscale(1);opacity:.7}
-nav button.on{color:var(--text);font-weight:700}nav button.on span{filter:none;opacity:1}
+nav button{flex:1;max-width:118px;background:none;border:0;color:var(--text);font:inherit;font-size:10px;padding:10px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.55;transition:opacity .15s}
+nav button svg{width:24px;height:24px;display:block}
+nav button.on{opacity:1;font-weight:600}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.rings{display:flex;gap:14px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid var(--line)}
-.ring{flex:none;width:68px;text-align:center;background:none;border:0;color:var(--text);font:inherit;font-size:12px;cursor:pointer}
-.ring i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--ring);margin-bottom:3px;font-style:normal}
-.ring i b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--bg);border:3px solid var(--bg);font-size:28px;font-weight:400}
-.ring.on i b{background:var(--soft)}
-.post{border-bottom:1px solid var(--line);padding-bottom:6px}
-.ph{display:flex;align-items:center;gap:9px;padding:9px 12px;font-weight:700;font-size:14px}
-.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ring);color:#fff;font-size:15px;flex:none}
-.pic{aspect-ratio:1/1;background-size:cover;background-position:center;display:grid;place-items:center;font-size:76px;position:relative}
+.rings{display:flex;gap:14px;overflow-x:auto;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
+.rings::-webkit-scrollbar{display:none}
+.ring{flex:none;width:68px;text-align:center;background:none;border:0;color:var(--text);font:inherit;font-size:11px;cursor:pointer;padding:0}
+.ring i{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:var(--ring);margin-bottom:5px;font-style:normal;padding:2.5px}
+.ring i b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;border:2px solid #fff;font-size:26px;font-weight:400}
+.ring.on i b{background:#fafafa}
+.post{border-bottom:1px solid var(--line);padding-bottom:12px;background:var(--bg)}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:600;font-size:14px;color:#000}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ring);color:#fff;font-size:13px;font-weight:700;flex:none}
+.pic{aspect-ratio:1/1;background-size:cover;background-position:center;display:grid;place-items:center;font-size:76px;position:relative;border-top:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0}
 .pic small{position:absolute;left:10px;bottom:8px;font-size:12px;background:#0007;color:#fff;padding:2px 9px;border-radius:20px}
-.act{padding:8px 12px 0;font-size:24px;letter-spacing:8px}
-.pb{padding:4px 12px 8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips i{font-style:normal;background:var(--soft);padding:2px 10px;border-radius:20px;font-size:12px;color:var(--mute)}
-input,textarea{width:100%;background:var(--soft);border:1px solid var(--line);color:var(--text);font:inherit;padding:9px 11px;border-radius:10px;margin:4px 0}
-textarea{resize:none;height:62px}
-.btn{background:var(--blue);border:0;color:#fff;font:inherit;font-weight:700;padding:9px 18px;border-radius:9px;cursor:pointer}
-.btn.g{background:var(--soft);color:var(--text)}
-.hint{font-size:12px;color:var(--mute)}.pad{padding:12px 14px}
-.up{font-size:13px;color:var(--blue);cursor:pointer;font-weight:600}
-.cm{margin-top:4px;font-size:14px}.cm.f{color:var(--mute)}
-.chat{padding:10px 12px}
-.row{display:flex;gap:8px;margin:7px 0;align-items:flex-end}.row.me{justify-content:flex-end}
-.bub{max-width:78%;padding:9px 13px;border-radius:20px;background:var(--soft)}
+.act{padding:10px 14px 4px;display:flex;align-items:center;gap:16px}
+.act svg{width:24px;height:24px;display:block;color:#000}
+.pb{padding:2px 14px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.chips i{font-style:normal;background:#f5f5f5;border:1px solid #efefef;padding:3px 10px;border-radius:20px;font-size:12px;color:#262626;cursor:pointer}
+.chips i:hover{background:#efefef}
+input,textarea{width:100%;background:#fafafa;border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;padding:9px 12px;border-radius:8px;margin:4px 0}
+input:focus,textarea:focus{background:#fff;border-color:#a8a8a8}
+textarea{resize:none;height:66px}
+.btn{background:var(--blue);border:0;color:#fff;font:inherit;font-size:14px;font-weight:600;padding:8px 18px;border-radius:8px;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--blue-hover)}
+.btn.g{background:var(--soft);color:#000}
+.btn.g:hover{background:#dbdbdb}
+.hint{font-size:12px;color:var(--mute);margin:6px 0}
+.pad{padding:12px 16px}
+.up{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--blue);cursor:pointer;font-weight:600;margin:4px 0 6px}
+.cm{margin-top:4px;font-size:14px;color:#000}
+.cm.f{color:var(--mute)}
+.likes{font-weight:600;font-size:14px;margin:4px 0}
+.chat{padding:12px 14px}
+.row{display:flex;gap:8px;margin:8px 0;align-items:flex-end}
+.row.me{justify-content:flex-end}
+.bub{max-width:78%;padding:10px 14px;border-radius:20px;background:#efefef;color:#000;font-size:14px}
 .me .bub{background:var(--blue);color:#fff}
 .opts{display:flex;flex-direction:column;gap:8px;margin:12px 0 12px 40px}
-.opt{text-align:left;background:none;border:1.5px solid var(--blue);color:var(--blue);font:inherit;font-weight:600;padding:10px 14px;border-radius:20px;cursor:pointer}
-.opt.ok{background:var(--ok);border-color:#2fb36b;color:var(--text)}.opt.bad{background:var(--bad);border-color:var(--red);color:var(--text)}
+.opt{text-align:left;background:#fff;border:1px solid var(--blue);color:var(--blue);font:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:20px;cursor:pointer;transition:background .15s}
+.opt:hover{background:#f0f8ff}
+.opt.ok{background:var(--ok);border-color:#2fb36b;color:#000}
+.opt.bad{background:var(--bad);border-color:var(--red);color:#000}
 .sel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
-.sel button{background:var(--soft);border:2px solid transparent;color:var(--text);font:inherit;font-size:12px;padding:8px 2px;border-radius:12px;cursor:pointer}
-.sel button span{display:block;font-size:26px}.sel button.on{border-color:var(--blue)}
+.sel button{background:#fafafa;border:1px solid var(--line);color:var(--text);font:inherit;font-size:12px;font-weight:500;padding:10px 2px;border-radius:10px;cursor:pointer}
+.sel button span{display:block;font-size:26px;margin-bottom:2px}
+.sel button.on{border:2px solid var(--blue);background:#f0f8ff;color:#000;font-weight:600}
 .big{font-size:80px;text-align:center;padding:24px 8px 8px}
-.bar{height:4px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 14px}.bar div{height:100%;background:var(--ring);transition:width .3s}
+.bar{height:4px;background:var(--soft);border-radius:4px;overflow:hidden;margin:8px 16px}
+.bar div{height:100%;background:var(--ring);transition:width .3s}
 .pop{animation:pop .3s}@keyframes pop{50%{transform:scale(1.03)}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}.bar div{transition:none}}
-.auth{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px}
-.auth div{width:100%;max-width:320px;text-align:center}.auth h1{font-size:44px;margin-bottom:10px}.auth .btn{width:100%;margin-top:8px}
+.auth{position:fixed;inset:0;z-index:20;background:#fff;display:grid;place-items:center;padding:20px}
+.auth div{width:100%;max-width:340px;text-align:center;border:1px solid var(--line);padding:32px 28px;border-radius:4px;background:#fff}
+.auth h1{font-size:40px;margin-bottom:12px}
+.auth .btn{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="auth" id="auth" style="display:none"><div>
 <h1>Nelly’s English</h1>
-<p class="hint">Log in to save your points on every computer.</p>
+<p class="hint" style="margin-bottom:14px">Log in to save your points on every computer.</p>
 <input id="au" placeholder="Username" autocomplete="username" autocapitalize="none">
 <input id="ap" type="password" placeholder="Password" autocomplete="current-password">
 <input id="ai" placeholder="Invite code (only to create account)">
@@ -71,14 +105,30 @@ textarea{resize:none;height:62px}
 <p class="hint" id="ae" role="alert" style="color:var(--red)"></p>
 </div></div>
 <main>
-<header><h1>Nelly’s English</h1><a href="/game.html" style="background:#ee2a7b;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;text-decoration:none;white-space:nowrap">🎮 School RPG</a><div class="stats"><b id="pts">0</b> points · <span id="fol">0</span> followers<br><span id="lvl">New account</span> · <a href="#" id="out" style="color:var(--blue)">log out</a></div></header>
+<header>
+  <h1>Nelly’s English</h1>
+  <a href="/game.html" class="rpg-btn">🎮 School RPG</a>
+  <div class="stats"><b id="pts">0</b> pts · <span id="fol">0</span> fol<br><span id="lvl">New</span> · <a href="#" id="out" style="color:var(--blue);text-decoration:none;font-weight:600">log out</a></div>
+</header>
 <section id="v"></section>
 </main>
 <nav>
-<button data-t="feed"><span>🏠</span>Feed</button>
-<button data-t="story"><span>💬</span>Stories</button>
-<button data-t="emoji"><span>🎯</span>Emoji</button>
-<button data-t="msg"><span>✈️</span>Send</button>
+<button data-t="feed" aria-label="Feed">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+  Feed
+</button>
+<button data-t="story" aria-label="Stories">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  Stories
+</button>
+<button data-t="emoji" aria-label="Emoji">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+  Emoji
+</button>
+<button data-t="msg" aria-label="Send">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+  Send
+</button>
 </nav>
 <script>
 var $=function(s){return document.querySelector(s)};
@@ -91,7 +141,6 @@ function wc(s){return s.trim().split(/\s+/).filter(Boolean).length}
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
 function go(t,arg){document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t==t)});var v=$("#v");v.innerHTML="";({feed:feed,story:story,emoji:emoji,msg:msg})[t](v,arg);window.scrollTo(0,0)}
 
-/* STORIES DATA: node = [text, [answer,next], [answer,next]] ; no answers = the end */
 var ST=[
 {n:"Beach?",e:"🏖️",f:"Sofi",a:"👧",d:{
 s:["Hey Nelly! Let’s go to the beach today! 🏖️",["Yes, let’s go!","b1"],["No, I want to go to the mountains.","m1"]],
@@ -117,7 +166,6 @@ h1:["Aww! What do you do at home?",["I watch a series.","e"],["I play with my do
 e:["Perfect plan! 💜 Talk later!"]}}];
 function rings(v,cur){var r=mk("div","rings");ST.forEach(function(s,i){var b=mk("button","ring"+(cur===i?" on":""));var o=mk("i");o.appendChild(mk("b",null,s.e));b.append(o,document.createTextNode(s.n+(ST2.done.indexOf(i)>-1?" ✓":"")));b.onclick=function(){go("story",i)};r.appendChild(b)});v.appendChild(r)}
 
-/* FEED */
 var POSTS=[
 ["🏖️🌅","linear-gradient(135deg,#ff9a56,#ff4fa3)","Malvarrosa beach, Valencia",["beach","sun","sand","sea","warm"]],
 ["⛰️🌲🥾","linear-gradient(135deg,#2e8b57,#1b3a5c)","Serra Calderona, Náquera",["mountain","forest","path","walk","green"]],
@@ -130,7 +178,10 @@ rings(v);
 v.appendChild(mk("p","hint pad","Write a title and a comment in English for each photo. Tap “Use my photo” to add your own."));
 POSTS.forEach(function(p,pi){
 var d=mk("div","post"),h=mk("div","ph"),av=mk("span","av","N");h.append(av,document.createTextNode(p[2]));d.appendChild(h);
-var pic=mk("div","pic",p[0]);pic.style.backgroundImage=p[1];d.appendChild(pic);d.appendChild(mk("div","act","🤍💬✈️"));
+var pic=mk("div","pic",p[0]);pic.style.backgroundImage=p[1];d.appendChild(pic);
+var act=mk("div","act");
+act.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+d.appendChild(act);
 var b=mk("div","pb"),ch=mk("div","chips");p[3].forEach(function(w){ch.appendChild(mk("i",null,w))});b.appendChild(ch);
 var lab=mk("label","up","📷 Use my photo"),f=document.createElement("input");f.type="file";f.accept="image/*";f.style.display="none";
 f.onchange=function(){var r=new FileReader();r.onload=function(){pic.style.backgroundImage="url("+r.result+")";pic.textContent=""};if(f.files[0])r.readAsDataURL(f.files[0])};lab.appendChild(f);b.appendChild(lab);
@@ -145,7 +196,7 @@ if(wc(cv)>=8)g+=6;else tips.push("Try 8 words or more for bonus points.");
 if(/\b(I|my|me)\b/i.test(cv))g+=3;
 ST2.posts[pi]=[t.value,cv];add(g);
 var dn=mk("div","pb pop"),n=20+Math.floor(Math.random()*80);
-dn.appendChild(mk("div",null,"❤️ "+n+" likes"));
+dn.appendChild(mk("div","likes",n+" likes"));
 var cp=mk("div","cm");cp.appendChild(mk("b",null,"nelly "));cp.appendChild(document.createTextNode(t.value));dn.appendChild(cp);
 var cc=mk("div","cm");cc.appendChild(mk("b",null,"nelly "));cc.appendChild(document.createTextNode(cv));dn.appendChild(cc);
 dn.appendChild(mk("div","cm f",shuf(["sofi: 🔥 Amazing!","ana: 😍 I love it!","mum: 💜 So beautiful!"])[0]));
@@ -154,7 +205,6 @@ b.replaceWith(dn)};
 if(ST2.posts[pi]){t.value=ST2.posts[pi][0];c.value=ST2.posts[pi][1];t.disabled=c.disabled=true;bt.style.display="none";msg2.textContent="✅ Shared! Points saved."}
 b.append(t,c,bt,msg2);d.appendChild(b);v.appendChild(d)})}
 
-/* STORY CHAT */
 function story(v,i){
 if(i==null){rings(v,-1);v.appendChild(mk("p","pad","Tap a circle to start a story. You always choose between two answers. 💬"));return}
 rings(v,i);var S=ST[i],chat=mk("div","chat");v.appendChild(chat);
@@ -164,7 +214,6 @@ if(n.length==1){if(ST2.done.indexOf(i)<0)ST2.done.push(i);add(5);var o=mk("div",
 var o=mk("div","opts");n.slice(1).forEach(function(x){var b=mk("button","opt",x[0]);b.onclick=function(){o.remove();add(3);say(x[0],1);setTimeout(function(){show(x[1])},550)};o.appendChild(b)});chat.appendChild(o);o.scrollIntoView({block:"end",behavior:"smooth"})}
 show("s")}
 
-/* EMOJI */
 var E=[
 ["🏖️🌞🍦","beach","mountain","school"],["🐶🦴","dog","cat","horse"],["🐴🌾","horse","dog","fish"],["🎤🇰🇷💜","K-pop","jazz","rock"],
 ["💃🔥🎶","reggaeton","opera","tea"],["🥤🌾","horchata","coffee","milk"],["🏫📚✏️","school","hospital","airport"],["🌳⛰️🥾","hike","shop","bed"],
@@ -187,7 +236,6 @@ setTimeout(function(){i++;nx()},900)};w.appendChild(b)});
 pn.appendChild(w);v.append(bar,pn)}
 nx()}
 
-/* SEND A MESSAGE */
 var TH=[
 ["🎂","Birthday",["happy","birthday","wish","gift"],"Happy birthday! I hope you have a great day."],
 ["🙏","Sorry",["sorry","friend","please"],"I am sorry. Can we talk today?"],
@@ -199,8 +247,8 @@ var TO=[["👦","Brother"],["👧","Friend"],["👩","Mum"],["🧑‍🏫","Teac
 function msg(v){
 var th=null,to=null;
 v.appendChild(mk("p","pad","1. Choose a theme  2. Choose who  3. Write a short message (5+ words)."));
-var s1=mk("div","sel");s1.style.padding="0 14px";TH.forEach(function(t,i){var b=mk("button");b.appendChild(mk("span",null,t[0]));b.appendChild(document.createTextNode(t[1]));b.onclick=function(){th=i;[].forEach.call(s1.children,function(x,j){x.classList.toggle("on",j==i)});tip.textContent="Useful words: "+t[2].join(", ")+". Example: "+t[3]};s1.appendChild(b)});v.appendChild(s1);
-var s2=mk("div","sel");s2.style.padding="0 14px";TO.forEach(function(t,i){var b=mk("button");b.appendChild(mk("span",null,t[0]));b.appendChild(document.createTextNode(t[1]));b.onclick=function(){to=i;[].forEach.call(s2.children,function(x,j){x.classList.toggle("on",j==i)})};s2.appendChild(b)});v.appendChild(s2);
+var s1=mk("div","sel");s1.style.padding="0 16px";TH.forEach(function(t,i){var b=mk("button");b.appendChild(mk("span",null,t[0]));b.appendChild(document.createTextNode(t[1]));b.onclick=function(){th=i;[].forEach.call(s1.children,function(x,j){x.classList.toggle("on",j==i)});tip.textContent="Useful words: "+t[2].join(", ")+". Example: "+t[3]};s1.appendChild(b)});v.appendChild(s1);
+var s2=mk("div","sel");s2.style.padding="0 16px";TO.forEach(function(t,i){var b=mk("button");b.appendChild(mk("span",null,t[0]));b.appendChild(document.createTextNode(t[1]));b.onclick=function(){to=i;[].forEach.call(s2.children,function(x,j){x.classList.toggle("on",j==i)})};s2.appendChild(b)});v.appendChild(s2);
 var box=mk("div","pad"),tip=mk("p","hint","Pick a theme to see useful words."),ta=mk("textarea");ta.placeholder="Write your message in English…";ta.style.height="90px";
 var bt=mk("button","btn","Send ✈️"),er=mk("div","hint"),out=mk("div");
 bt.onclick=function(){
@@ -217,7 +265,6 @@ var a=document.createElement("a");a.className="btn";a.textContent="Send for real
 var cp=mk("button","btn g","Copy");cp.style.marginLeft="8px";cp.onclick=function(){try{navigator.clipboard.writeText(full).then(function(){cp.textContent="Copied ✓"})}catch(e){cp.textContent="Copy not available"}};
 out.append(a,cp)};
 box.append(tip,ta,bt,er,out);v.appendChild(box)}
-/* LOGIN + SYNC */
 var tok=null,user=null,loaded=false,tm,ST2={pts:0,posts:{},done:[],sent:0};
 try{tok=localStorage.getItem("nt");user=localStorage.getItem("nu")}catch(e){}
 function api(path,body){return fetch(path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Error");return j})})}
