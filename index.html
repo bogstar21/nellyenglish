@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nelly’s English</title>
+<meta name="claude:search" content="An Instagram-style English practice app for a 14-year-old at A1-A2 level. It has a photo feed where you write titles and comments, story circles that open chat dialogs with two answer choices, an emoji guessing game with three options, and a tab to write and send a short themed message. Looks like Instagram, with light and dark modes, points, followers and levels.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--text:#262626;--mute:#737373;--line:#dbdbdb;--soft:#f2f2f2;--blue:#0095f6;--red:#ed4956;--ok:#d9f7e6;--bad:#fde1e4;--ring:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--text:#f5f5f5;--mute:#a8a8a8;--line:#262626;--soft:#1c1c1c;--ok:#12382a;--bad:#3d1a20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--text:#f5f5f5;--mute:#a8a8a8;--line:#262626;--soft:#1c1c1c;--ok:#12382a;--bad:#3d1a20;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:470px;margin:0 auto;padding-bottom:80px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font:400 29px "Snell Roundhand","Segoe Script","Brush Script MT",cursive}
+.stats{text-align:right;font-size:12px;color:var(--mute)}.stats b{color:var(--text);font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;max-width:118px;background:none;border:0;color:var(--mute);font:inherit;font-size:11px;padding:8px 2px}
+nav button span{display:block;font-size:24px;filter:grayscale(1);opacity:.7}
+nav button.on{color:var(--text);font-weight:700}nav button.on span{filter:none;opacity:1}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.rings{display:flex;gap:14px;overflow-x:auto;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ring{flex:none;width:68px;text-align:center;background:none;border:0;color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.ring i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--ring);margin-bottom:3px;font-style:normal}
+.ring i b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--bg);border:3px solid var(--bg);font-size:28px;font-weight:400}
+.ring.on i b{background:var(--soft)}
+.post{border-bottom:1px solid var(--line);padding-bottom:6px}
+.ph{display:flex;align-items:center;gap:9px;padding:9px 12px;font-weight:700;font-size:14px}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ring);color:#fff;font-size:15px;flex:none}
+.pic{aspect-ratio:1/1;background-size:cover;background-position:center;display:grid;place-items:center;font-size:76px;position:relative}
+.pic small{position:absolute;left:10px;bottom:8px;font-size:12px;background:#0007;color:#fff;padding:2px 9px;border-radius:20px}
+.act{padding:8px 12px 0;font-size:24px;letter-spacing:8px}
+.pb{padding:4px 12px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips i{font-style:normal;background:var(--soft);padding:2px 10px;border-radius:20px;font-size:12px;color:var(--mute)}
+input,textarea{width:100%;background:var(--soft);border:1px solid var(--line);color:var(--text);font:inherit;padding:9px 11px;border-radius:10px;margin:4px 0}
+textarea{resize:none;height:62px}
+.btn{background:var(--blue);border:0;color:#fff;font:inherit;font-weight:700;padding:9px 18px;border-radius:9px;cursor:pointer}
+.btn.g{background:var(--soft);color:var(--text)}
+.hint{font-size:12px;color:var(--mute)}.pad{padding:12px 14px}
+.up{font-size:13px;color:var(--blue);cursor:pointer;font-weight:600}
+.cm{margin-top:4px;font-size:14px}.cm.f{color:var(--mute)}
+.chat{padding:10px 12px}
+.row{display:flex;gap:8px;margin:7px 0;align-items:flex-end}.row.me{justify-content:flex-end}
+.bub{max-width:78%;padding:9px 13px;border-radius:20px;background:var(--soft)}
+.me .bub{background:var(--blue);color:#fff}
+.opts{display:flex;flex-direction:column;gap:8px;margin:12px 0 12px 40px}
+.opt{text-align:left;background:none;border:1.5px solid var(--blue);color:var(--blue);font:inherit;font-weight:600;padding:10px 14px;border-radius:20px;cursor:pointer}
+.opt.ok{background:var(--ok);border-color:#2fb36b;color:var(--text)}.opt.bad{background:var(--bad);border-color:var(--red);color:var(--text)}
+.sel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.sel button{background:var(--soft);border:2px solid transparent;color:var(--text);font:inherit;font-size:12px;padding:8px 2px;border-radius:12px;cursor:pointer}
+.sel button span{display:block;font-size:26px}.sel button.on{border-color:var(--blue)}
+.big{font-size:80px;text-align:center;padding:24px 8px 8px}
+.bar{height:4px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 14px}.bar div{height:100%;background:var(--ring);transition:width .3s}
+.pop{animation:pop .3s}@keyframes pop{50%{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar div{transition:none}}
+.auth{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px}
+.auth div{width:100%;max-width:320px;text-align:center}.auth h1{font-size:44px;margin-bottom:10px}.auth .btn{width:100%;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="auth" id="auth" style="display:none"><div>
+<h1>Nelly’s English</h1>
+<p class="hint">Log in to save your points on every computer.</p>
+<input id="au" placeholder="Username" autocomplete="username" autocapitalize="none">
+<input id="ap" type="password" placeholder="Password" autocomplete="current-password">
+<input id="ai" placeholder="Invite code (only to create account)">
+<button class="btn" id="bl">Log in</button>
+<button class="btn g" id="br">Create account</button>
+<p class="hint" id="ae" role="alert" style="color:var(--red)"></p>
+</div></div>
+<main>
+<header><h1>Nelly’s English</h1><div class="stats"><b id="pts">0</b> points · <span id="fol">0</span> followers<br><span id="lvl">New account</span> · <a href="#" id="out" style="color:var(--blue)">log out</a></div></header>
+<section id="v"></section>
+</main>
+<nav>
+<button data-t="feed"><span>🏠</span>Feed</button>
+<button data-t="story"><span>💬</span>Stories</button>
+<button data-t="emoji"><span>🎯</span>Emoji</button>
+<button data-t="msg"><span>✈️</span>Send</button>
+</nav>
+<script>
+var $=function(s){return document.querySelector(s)};
+var pts=0;
+var LV=[[0,"New account"],[30,"Fan"],[80,"Creator"],[150,"Influencer"],[250,"Superstar"]];
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function add(n){pts+=n;ST2.pts=pts;hdr();save()}function hdr(){$("#pts").textContent=pts;$("#fol").textContent=pts*3;var l=LV[0][1];LV.forEach(function(v){if(pts>=v[0])l=v[1]});$("#lvl").textContent=l}
+function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
+function wc(s){return s.trim().split(/\s+/).filter(Boolean).length}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
+function go(t,arg){document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t==t)});var v=$("#v");v.innerHTML="";({feed:feed,story:story,emoji:emoji,msg:msg})[t](v,arg);window.scrollTo(0,0)}
+
+/* STORIES DATA: node = [text, [answer,next], [answer,next]] ; no answers = the end */
+var ST=[
+{n:"Beach?",e:"🏖️",f:"Sofi",a:"👧",d:{
+s:["Hey Nelly! Let’s go to the beach today! 🏖️",["Yes, let’s go!","b1"],["No, I want to go to the mountains.","m1"]],
+b1:["Great! What do we take?",["Sunscreen and water.","b2"],["A big towel and music!","b2"]],
+b2:["Look, the sea is so blue! Do you want to swim?",["Yes, the water is warm!","e"],["No, I want to read my book.","e"]],
+m1:["OK! Let’s walk in the Serra. 🥾 Do you have water?",["Yes, I have a bottle.","m2"],["No, can we buy one?","m2"]],
+m2:["Look! There is a dog on the path!",["He is so cute!","e"],["Let’s take a photo!","e"]],
+e:["What a great day, Nelly! 🌟 See you tomorrow!"]}},
+{n:"Café",e:"🥤",f:"Waiter",a:"🧑‍🍳",d:{
+s:["Hello! What would you like?",["A horchata, please!","c1"],["I want a coffee.","c0"]],
+c0:["Hmm… try again with “Can I have…?” 😉",["Can I have a coffee, please?","c1"],["Can I have a water, please?","c1"]],
+c1:["Of course! Anything else?",["Yes, fartons, please!","e"],["No, thank you.","e"]],
+e:["Here you are. Enjoy! 🍰"]}},
+{n:"School",e:"🏫",f:"Ana",a:"👩",d:{
+s:["Hi Nelly! Do you like school today?",["Yes, I love English!","s1"],["No, I am tired.","s2"]],
+s1:["Cool! What time is class?",["It is at nine o’clock.","e"],["It is at ten o’clock.","e"]],
+s2:["Oh no! Do you want a break with me?",["Yes, let’s go to the café.","e"],["No, I have homework.","e"]],
+e:["Good luck, Nelly! See you after class. 📚"]}},
+{n:"K-pop",e:"🎤",f:"Sofi",a:"👧",d:{
+s:["Nelly! There is a K-pop and reggaeton party tonight! 🎶",["Yes! I love dancing!","k1"],["No, I stay at home.","h1"]],
+k1:["Which music first?",["K-pop!","e"],["Reggaeton!","e"]],
+h1:["Aww! What do you do at home?",["I watch a series.","e"],["I play with my dog.","e"]],
+e:["Perfect plan! 💜 Talk later!"]}}];
+function rings(v,cur){var r=mk("div","rings");ST.forEach(function(s,i){var b=mk("button","ring"+(cur===i?" on":""));var o=mk("i");o.appendChild(mk("b",null,s.e));b.append(o,document.createTextNode(s.n+(ST2.done.indexOf(i)>-1?" ✓":"")));b.onclick=function(){go("story",i)};r.appendChild(b)});v.appendChild(r)}
+
+/* FEED */
+var POSTS=[
+["🏖️🌅","linear-gradient(135deg,#ff9a56,#ff4fa3)","Malvarrosa beach, Valencia",["beach","sun","sand","sea","warm"]],
+["⛰️🌲🥾","linear-gradient(135deg,#2e8b57,#1b3a5c)","Serra Calderona, Náquera",["mountain","forest","path","walk","green"]],
+["🥤🌾🍰","linear-gradient(135deg,#f6d365,#fda085)","Horchata and fartons",["sweet","drink","cold","delicious","friends"]],
+["🏫📚✏️","linear-gradient(135deg,#6a82fb,#8b5cf6)","My class at EPLA",["class","teacher","friends","learn","homework"]],
+["🐶🐴🐱","linear-gradient(135deg,#43cea2,#185a9d)","Animals near my house",["dog","horse","cute","cat","love"]],
+["🎤💜🔥","linear-gradient(135deg,#ff4fa3,#3a0ca3)","K-pop and reggaeton night",["music","dance","song","party","favourite"]]];
+function feed(v){
+rings(v);
+v.appendChild(mk("p","hint pad","Write a title and a comment in English for each photo. Tap “Use my photo” to add your own."));
+POSTS.forEach(function(p,pi){
+var d=mk("div","post"),h=mk("div","ph"),av=mk("span","av","N");h.append(av,document.createTextNode(p[2]));d.appendChild(h);
+var pic=mk("div","pic",p[0]);pic.style.backgroundImage=p[1];d.appendChild(pic);d.appendChild(mk("div","act","🤍💬✈️"));
+var b=mk("div","pb"),ch=mk("div","chips");p[3].forEach(function(w){ch.appendChild(mk("i",null,w))});b.appendChild(ch);
+var lab=mk("label","up","📷 Use my photo"),f=document.createElement("input");f.type="file";f.accept="image/*";f.style.display="none";
+f.onchange=function(){var r=new FileReader();r.onload=function(){pic.style.backgroundImage="url("+r.result+")";pic.textContent=""};if(f.files[0])r.readAsDataURL(f.files[0])};lab.appendChild(f);b.appendChild(lab);
+var t=mk("input");t.placeholder="Title (3+ words)";t.maxLength=60;var c=mk("textarea");c.placeholder="Your comment. Example: I like this place because…";
+var bt=mk("button","btn","Share"),msg2=mk("div","hint");
+bt.onclick=function(){
+if(wc(t.value)<3||wc(c.value)<4){msg2.textContent="Write a title with 3 words and a comment with 4 words.";return}
+var g=10,tips=[],cv=c.value.trim();
+if(/^[A-ZÁÉÍÓÚÑ]/.test(cv))g+=3;else tips.push("Start with a capital letter.");
+if(/[.!?]$/.test(cv))g+=3;else tips.push("End with . or ! or ?");
+if(wc(cv)>=8)g+=6;else tips.push("Try 8 words or more for bonus points.");
+if(/\b(I|my|me)\b/i.test(cv))g+=3;
+ST2.posts[pi]=[t.value,cv];add(g);
+var dn=mk("div","pb pop"),n=20+Math.floor(Math.random()*80);
+dn.appendChild(mk("div",null,"❤️ "+n+" likes"));
+var cp=mk("div","cm");cp.appendChild(mk("b",null,"nelly "));cp.appendChild(document.createTextNode(t.value));dn.appendChild(cp);
+var cc=mk("div","cm");cc.appendChild(mk("b",null,"nelly "));cc.appendChild(document.createTextNode(cv));dn.appendChild(cc);
+dn.appendChild(mk("div","cm f",shuf(["sofi: 🔥 Amazing!","ana: 😍 I love it!","mum: 💜 So beautiful!"])[0]));
+dn.appendChild(mk("p","hint","+"+g+" points! "+(tips.length?tips.join(" "):"Perfect post! ⭐")));
+b.replaceWith(dn)};
+if(ST2.posts[pi]){t.value=ST2.posts[pi][0];c.value=ST2.posts[pi][1];t.disabled=c.disabled=true;bt.style.display="none";msg2.textContent="✅ Shared! Points saved."}
+b.append(t,c,bt,msg2);d.appendChild(b);v.appendChild(d)})}
+
+/* STORY CHAT */
+function story(v,i){
+if(i==null){rings(v,-1);v.appendChild(mk("p","pad","Tap a circle to start a story. You always choose between two answers. 💬"));return}
+rings(v,i);var S=ST[i],chat=mk("div","chat");v.appendChild(chat);
+function say(txt,me){var r=mk("div","row"+(me?" me":""));if(!me)r.appendChild(mk("span","av",S.a));r.appendChild(mk("div","bub",txt));chat.appendChild(r);r.scrollIntoView({block:"end",behavior:"smooth"})}
+function show(k){var n=S.d[k];say(n[0]);
+if(n.length==1){if(ST2.done.indexOf(i)<0)ST2.done.push(i);add(5);var o=mk("div","opts");var a=mk("button","btn","Play again"),b=mk("button","btn g","Other stories");a.onclick=function(){go("story",i)};b.onclick=function(){go("story")};o.append(a,b);chat.appendChild(o);return}
+var o=mk("div","opts");n.slice(1).forEach(function(x){var b=mk("button","opt",x[0]);b.onclick=function(){o.remove();add(3);say(x[0],1);setTimeout(function(){show(x[1])},550)};o.appendChild(b)});chat.appendChild(o);o.scrollIntoView({block:"end",behavior:"smooth"})}
+show("s")}
+
+/* EMOJI */
+var E=[
+["🏖️🌞🍦","beach","mountain","school"],["🐶🦴","dog","cat","horse"],["🐴🌾","horse","dog","fish"],["🎤🇰🇷💜","K-pop","jazz","rock"],
+["💃🔥🎶","reggaeton","opera","tea"],["🥤🌾","horchata","coffee","milk"],["🏫📚✏️","school","hospital","airport"],["🌳⛰️🥾","hike","shop","bed"],
+["🚇🚉","metro","boat","bike"],["🥘🥕🍤","paella","salad","soup"],["🎆🔥👷","Las Fallas","Christmas","a test"],["🐱🥛","cat","bird","fish"],
+["🌧️☂️","rain","snow","wind"],["🍕🧀🍅","pizza","bread","rice"],["📱🤳","phone","book","key"],["🎧🎵","headphones","shoes","hat"],
+["👟⚽","football","tennis","swimming"],["🏊‍♂️🌊","swim","sleep","cook"],["🌙⭐😴","night","morning","lunch"],["☀️🕶️🔥","hot","cold","wet"],
+["🎂🎁🎉","birthday","homework","exam"],["🐻🍯","bear","rabbit","pig"],["🐰🥕","rabbit","bird","fox"],["✈️🧳","travel","study","cook"],
+["📖🤓","read","dance","run"],["👨‍👩‍👧‍👦🏠","family","friends","teacher"],["🍫🍦🍩","sweets","fruit","vegetables"],["🎨🖌️","paint","sing","write"],
+["💤🛏️","sleep","eat","play"],["🌳🐿️","forest","city","desert"],["❄️⛄","snow","sun","beach"],["🚲🌳","bike","bus","train"]];
+function emoji(v){
+var qs=shuf(E).slice(0,10),i=0,s=0;
+function nx(){v.innerHTML="";
+if(i>=qs.length){var e=mk("div","pad pop");e.append(mk("div","big",s>=8?"🏆":"⭐"),mk("h2",null,"Score: "+s+" / "+qs.length));e.lastChild.style.textAlign="center";var g=mk("div","pad"),b=mk("button","btn","New round");b.onclick=function(){emoji(v)};g.appendChild(b);g.style.textAlign="center";e.appendChild(g);v.appendChild(e);return}
+var q=qs[i],pn=mk("div","pad");pn.append(mk("div","big",q[0]),mk("p","hint","Question "+(i+1)+" of "+qs.length+" · What is it?"));pn.lastChild.style.textAlign="center";
+var bar=mk("div","bar");bar.appendChild(mk("div"));bar.firstChild.style.width=(i/qs.length*100)+"%";
+var w=mk("div","opts"),dn=false;w.style.marginLeft="0";
+shuf([0,1,2]).forEach(function(k){var b=mk("button","opt",q[k+1]);b.onclick=function(){if(dn)return;dn=true;
+if(k==0){b.classList.add("ok");s++;add(4)}else{b.classList.add("bad");w.querySelectorAll(".opt").forEach(function(x){if(x.textContent==q[1])x.classList.add("ok")})}
+setTimeout(function(){i++;nx()},900)};w.appendChild(b)});
+pn.appendChild(w);v.append(bar,pn)}
+nx()}
+
+/* SEND A MESSAGE */
+var TH=[
+["🎂","Birthday",["happy","birthday","wish","gift"],"Happy birthday! I hope you have a great day."],
+["🙏","Sorry",["sorry","friend","please"],"I am sorry. Can we talk today?"],
+["💜","Thank you",["thank","thanks","help","nice"],"Thank you for your help. You are the best!"],
+["🎉","Invite",["come","party","please","tonight"],"Come to my house on Saturday. We can watch a film!"],
+["🤗","I miss you",["miss","see","soon","love"],"I miss you! Let’s see each other soon."],
+["🎤","K-pop fan",["song","dance","love","concert"],"I love this song! Do you want to go to the concert?"]];
+var TO=[["👦","Brother"],["👧","Friend"],["👩","Mum"],["🧑‍🏫","Teacher"],["🐶","My dog"],["⭐","Idol"]];
+function msg(v){
+var th=null,to=null;
+v.appendChild(mk("p","pad","1. Choose a theme  2. Choose who  3. Write a short message (5+ words)."));
+var s1=mk("div","sel");s1.style.padding="0 14px";TH.forEach(function(t,i){var b=mk("button");b.appendChild(mk("span",null,t[0]));b.appendChild(document.createTextNode(t[1]));b.onclick=function(){th=i;[].forEach.call(s1.children,function(x,j){x.classList.toggle("on",j==i)});tip.textContent="Useful words: "+t[2].join(", ")+". Example: "+t[3]};s1.appendChild(b)});v.appendChild(s1);
+var s2=mk("div","sel");s2.style.padding="0 14px";TO.forEach(function(t,i){var b=mk("button");b.appendChild(mk("span",null,t[0]));b.appendChild(document.createTextNode(t[1]));b.onclick=function(){to=i;[].forEach.call(s2.children,function(x,j){x.classList.toggle("on",j==i)})};s2.appendChild(b)});v.appendChild(s2);
+var box=mk("div","pad"),tip=mk("p","hint","Pick a theme to see useful words."),ta=mk("textarea");ta.placeholder="Write your message in English…";ta.style.height="90px";
+var bt=mk("button","btn","Send ✈️"),er=mk("div","hint"),out=mk("div");
+bt.onclick=function(){
+if(th==null||to==null){er.textContent="Choose a theme and a person first.";return}
+var m=ta.value.trim();if(wc(m)<5){er.textContent="Write at least 5 words.";return}
+var g=10,tp=[];if(/^[A-ZÁÉÍÓÚÑ]/.test(m))g+=3;else tp.push("Start with a capital letter.");
+if(/[.!?]$/.test(m))g+=3;else tp.push("End with . or ! or ?");
+if(TH[th][2].some(function(w){return m.toLowerCase().indexOf(w)>-1}))g+=5;else tp.push("Use a theme word.");
+ST2.sent++;add(g);er.textContent="";out.innerHTML="";
+var full="Hi "+TO[to][1]+"! "+m;
+var r=mk("div","row me pop");r.appendChild(mk("div","bub",full));out.appendChild(r);
+out.appendChild(mk("p","hint","Sent! +"+g+" points. "+(tp.length?tp.join(" "):"Perfect message! ⭐")));
+var a=document.createElement("a");a.className="btn";a.textContent="Send for real on WhatsApp";a.href="https://wa.me/?text="+encodeURIComponent(full);a.target="_blank";a.rel="noopener";a.style.display="inline-block";a.style.textDecoration="none";
+var cp=mk("button","btn g","Copy");cp.style.marginLeft="8px";cp.onclick=function(){try{navigator.clipboard.writeText(full).then(function(){cp.textContent="Copied ✓"})}catch(e){cp.textContent="Copy not available"}};
+out.append(a,cp)};
+box.append(tip,ta,bt,er,out);v.appendChild(box)}
+/* LOGIN + SYNC */
+var tok=null,user=null,loaded=false,tm,ST2={pts:0,posts:{},done:[],sent:0};
+try{tok=localStorage.getItem("nt");user=localStorage.getItem("nu")}catch(e){}
+function api(path,body){return fetch(path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Error");return j})})}
+function applyState(s){s=s||{};ST2={pts:s.pts||0,posts:s.posts||{},done:s.done||[],sent:s.sent||0};pts=ST2.pts;hdr()}
+function sync(){if(!loaded)return;api("/api/state",{state:ST2}).then(function(j){applyState(j.state)}).catch(function(e){if(e.message=="auth")logout()})}
+function save(){if(!loaded)return;clearTimeout(tm);tm=setTimeout(sync,600)}
+function logout(){try{localStorage.removeItem("nt");localStorage.removeItem("nu")}catch(e){}location.reload()}
+$("#out").onclick=function(e){e.preventDefault();logout()};
+function start(){$("#auth").style.display="none";api("/api/state").then(function(j){applyState(j.state);loaded=true;$("#out").textContent="log out ("+user+")";go("feed");setInterval(sync,20000);window.addEventListener("focus",sync)}).catch(function(){logout()})}
+function authGo(kind){fetch("/api/"+kind,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:$("#au").value.trim().toLowerCase(),password:$("#ap").value,invite:$("#ai").value.trim()})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j})}).then(function(j){tok=j.token;user=j.username;try{localStorage.setItem("nt",tok);localStorage.setItem("nu",user)}catch(e){}start()}).catch(function(e){$("#ae").textContent=e.message})}
+$("#bl").onclick=function(){authGo("login")};$("#br").onclick=function(){authGo("register")};
+if(tok)start();else $("#auth").style.display="grid";
+</script>
+</body>
+</html>
