@@ -15,7 +15,7 @@ const pool = new Pool({
 });
 const app = express();
 app.use(express.json({ limit: "100kb" }));
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, "public")));
 
 // very simple brute-force limiter: 10 tries per 10 minutes per IP
 const tries = new Map();
@@ -61,6 +61,23 @@ function auth(req, res, next) {
   } catch (e) { res.status(401).json({ error: "auth" }); }
 }
 
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Madrid" });
+
+// RPG progress only moves forward; position comes from the latest save
+function mergeRpg(a, b) {
+  if (!a || !b) return b || a;
+  const union = k => [...new Set([...(a[k] || []), ...(b[k] || [])])];
+  const rank = { locked: 0, active: 1, done: 2 };
+  const quests = { ...a.quests };
+  for (const [k, v] of Object.entries(b.quests || {})) if (!(rank[quests[k]] > rank[v])) quests[k] = v;
+  const flags = { ...a.flags, ...b.flags };
+  const inventory = union("inventory").filter(i => i !== "water" || quests.q3_cafeteria_order !== "done");
+  return { ...a, ...b, quests, flags, inventory, badges: union("badges"), visited: union("visited"),
+    day: a.day > b.day ? a.day : b.day,
+    used: a.day === b.day ? Math.max(a.used || 0, b.used || 0) : (a.day > b.day ? a : b).used || 0, talked_to: union("talked_to"),
+    rpg_pts: Math.max(+a.rpg_pts || 0, +b.rpg_pts || 0) };
+}
+
 // Merge two devices' progress so nothing is lost
 function merge(a = {}, b = {}) {
   return {
@@ -68,12 +85,13 @@ function merge(a = {}, b = {}) {
     posts: Object.assign({}, a.posts, b.posts),
     done: [...new Set([...(a.done || []), ...(b.done || [])])],
     sent: Math.max(+a.sent || 0, +b.sent || 0),
+    rpg: mergeRpg(a.rpg, b.rpg),
   };
 }
 
 app.get("/api/state", auth, async (req, res) => {
   const r = await pool.query("SELECT state FROM users WHERE id=$1", [req.user.id]);
-  res.json({ state: r.rows[0] ? r.rows[0].state : {} });
+  res.json({ state: r.rows[0] ? r.rows[0].state : {}, today: today() });
 });
 
 app.post("/api/state", auth, async (req, res) => {
@@ -81,7 +99,7 @@ app.post("/api/state", auth, async (req, res) => {
     const r = await pool.query("SELECT state FROM users WHERE id=$1", [req.user.id]);
     const merged = merge(r.rows[0] && r.rows[0].state, req.body.state);
     await pool.query("UPDATE users SET state=$1, updated=now() WHERE id=$2", [merged, req.user.id]);
-    res.json({ state: merged });
+    res.json({ state: merged, today: today() });
   } catch (e) { console.error(e); res.status(500).json({ error: "Server error." }); }
 });
 

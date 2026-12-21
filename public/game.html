@@ -1,0 +1,141 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nelly’s School Adventure</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1c2c;font:22px VT323,monospace;color:#2b2d42}
+canvas#c{width:100vw;height:100vh;object-fit:contain;image-rendering:pixelated}
+button,a{font:inherit;background:#fffdf7;color:#2b2d42;border:3px solid #2b2d42;padding:2px 10px;cursor:pointer;text-decoration:none}
+button:focus,a:focus{outline:4px solid #0095f6}
+.box{position:fixed;background:#fffdf7;border:4px solid #2b2d42;padding:8px 14px}
+#hud{top:8px;left:8px}#top{position:fixed;top:8px;right:8px;display:flex;gap:6px}
+#dlg{left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,92vw);display:flex;gap:12px}
+#dlg canvas{width:64px;height:88px;image-rendering:pixelated}#opts{display:grid;gap:6px;margin-top:8px}#opts button{text-align:left}
+#modal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,86vw);max-height:80vh;overflow:auto;z-index:2}
+[hidden]{display:none!important}
+#pad,#act{display:none;position:fixed;bottom:16px;opacity:.7;touch-action:none}#pad{left:12px;grid-template-columns:repeat(3,52px);grid-auto-rows:52px}#act{right:16px;width:90px;height:90px}
+@media(pointer:coarse){#pad{display:grid}#act{display:block}}
+</style>
+<canvas id="c" width="480" height="270"></canvas><div id="hud" class="box">Loading…</div>
+<div id="top"><button id="mute">Sound on</button><button id="mb">Map (M)</button><button id="qb">Quests (Q)</button><button id="ib">Bag (I)</button><a href="/">← Back to Nelly’s English</a></div>
+<div id="dlg" class="box" hidden><canvas id="face" width="16" height="22"></canvas><div style="flex:1"><b id="who"></b><div id="txt"></div><div id="opts"></div></div></div>
+<div id="modal" class="box" hidden></div>
+<div id="lock" class="box" hidden style="inset:0;z-index:9;display:grid;place-content:center;text-align:center"><h1>See you tomorrow, Nelly!</h1><p>You played your 30 minutes today. Your progress is saved.</p><a href="/">Back to Nelly’s English</a></div>
+<div id="pad"><i></i><button data-k="arrowup">▲</button><i></i><button data-k="arrowleft">◀</button><i></i><button data-k="arrowright">▶</button><i></i><button data-k="arrowdown">▼</button></div><button id="act">ACTION</button>
+<script>
+const $=s=>document.querySelector(s),g=$('#c').getContext('2d'),tok=localStorage.getItem('nt');if(!tok)location='/';
+let S,R,keys={},muted=false,ac,typing,fade=0,near;
+const QN={q1_welcome:['Welcome to school','Get your ID on the courtyard bench, then see Elena in the hallway.',15],q2_library_book:['The missing book','Help Clara in the library and answer Mateo.',20],q3_cafeteria_order:['Polite order','Order from David in the cafeteria, then help Lucía.',20],q4_english_quiz:['English challenge','Answer Teacher Ana in English class.',0],q5_music_stage:['Party playlist','Help Hugo in the music room.',20],q6_art_room_colors:['Colors of Valencia','Bring Marta the sun color and the sea color.',20],q7_final_showcase:['School showcase','Meet Sofi and Elena in the courtyard.',50]};
+const on=q=>S.quests[q]=='active'&&(q!='q7_final_showcase'||allDone()),allDone=()=>Object.keys(QN).every(k=>k=='q7_final_showcase'||ok(k)),ok=q=>S.quests[q]=='done',F=k=>S.flags[k];
+function beep(f){if(muted)return;ac=ac||new AudioContext;const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.value=.03;o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+.08)}
+let base=0;
+async function api(body){const r=await fetch('/api/state',{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:body&&JSON.stringify(body),keepalive:!!body});if(r.status==401)location='/';if(!r.ok)throw 0;return r.json()}
+function save(){if(S)api({state:{pts:base,rpg:S}}).then(j=>{base=Math.max(base,j.state.pts);newDay(j.today);const u=j.state.rpg;if(u&&u.day==S.day)S.used=Math.max(S.used,u.used||0)}).catch(()=>{})}
+function pts(n){base+=n;S.rpg_pts+=n;beep(880);hud();save()}
+function flag(k){S.flags[k]=true;hud();save()}
+function item(i){if(!S.inventory.includes(i))S.inventory.push(i);save()}
+function badge(b){if(!S.badges.includes(b))S.badges.push(b)}
+function start(...q){q.forEach(k=>{if(!ok(k))S.quests[k]='active'});save()}
+function done(q,b){if(ok(q))return;S.quests[q]='done';if(b)badge(b);pts(QN[q][2]);if(allDone())start('q7_final_showcase')}
+function hud(){$('#hud').innerHTML=`Nelly · ${ROOMS[S.room].n}<br>⭐ ${base} · Quests ${Object.keys(QN).filter(ok).length}/14<br>Time left today: ${left()}`}
+/* dialog */
+function close(){$('#dlg').hidden=true;clearInterval(typing)}
+function say(n,t,o){o=o||[['OK',null]];const d=$('#dlg'),b=$('#opts');d.hidden=false;keys={};$('#who').textContent=n;b.innerHTML='';
+const f=$('#face').getContext('2d');f.clearRect(0,0,16,22);const p=NPC.find(a=>a[0]==n);person(f,8,21,p?p[4]:'#ee2a7b');
+let i=0;clearInterval(typing);$('#txt').textContent='';typing=setInterval(()=>{$('#txt').textContent=t.slice(0,++i);if(i>=t.length){clearInterval(typing);o.forEach(([l,fn])=>{const e=document.createElement('button');e.textContent=l;e.onclick=()=>{close();beep(520);fn&&fn()};b.append(e)});b.firstChild.focus()}},18)}
+const retry=(n,h,back)=>()=>say(n,h,[['Try again',back]]);
+function quiz(n,list,end,i=0){if(i==list.length)return end();const [key,q,a,h,flip]=list[i];if(F(key))return quiz(n,list,end,i+1);const o=[[a[0],()=>{flag(key);if(a[1])pts(a[1]);quiz(n,list,end,i+1)}],[h[0],retry(n,h[1],()=>quiz(n,list,end,i))]];say(n,q,flip?o.reverse():o)}
+/* people: name,room,x,y,color */
+const NPC=[['Sofi','courtyard',190,150,'#0095f6'],['Leo','courtyard',390,110,'#e8702a'],['Max','courtyard',110,200,'#8a5a2b'],['Elena','hallway',190,110,'#6b4c9a'],['Paco','hallway',330,190,'#5d6d7e'],['Clara','library',130,120,'#a23e48'],['Mateo','library',300,185,'#2e7d5b'],['Marta','art_room',240,100,'#c2497a'],['Valentina','art_room',370,190,'#d99a00'],['Hugo','music_room',170,130,'#222a5c'],['Carlos','music_room',330,130,'#444'],['Ana','classroom',240,70,'#2e7d32'],['David','cafeteria',240,150,'#eee'],['Lucía','cafeteria',360,185,'#ee7aa0']];
+const talk={
+Sofi(){if(ok('q7_final_showcase'))return say('Sofi','Today was amazing, Nelly!');if(on('q7_final_showcase'))return finale();if(F('met_sofi'))return say('Sofi',ok('q1_welcome')?'You are doing great!':'Your ID is on the bench. Elena is inside, past English class.');const go=t=>()=>{flag('met_sofi');say('Sofi',t)};say('Sofi','Hey Nelly! Good morning! Are you ready for a big day at EPLA?',[['Yes! I am ready! Let’s go!',go('That’s the spirit! Grab your Student ID from the bench, then say hi to Principal Elena inside.')],['I am a little tired today.',go('Haha, me too! Grab your Student ID on the bench and let’s get some energy!')]])},
+Elena(){if(on('q7_final_showcase'))return finale();if(ok('q1_welcome'))return say('Elena','Have a wonderful day, Nelly!');say('Elena','Hello, Nelly! Welcome. Do you have your Student ID?',[S.inventory.includes('student_id')?['Yes, here it is!',()=>{item('notebook');start('q2_library_book','q3_cafeteria_order','q4_english_quiz',...EXTRA.map(e=>e[1]));done('q1_welcome');say('Elena','Wonderful! Visit the Library, order politely in the Cafeteria, and see Teacher Ana. Good luck!')}]:['Oh, I forgot it outside.',()=>say('Elena','No problem! It is on the bench in the Courtyard. Bring it back!')]])},
+Clara(){if(!on('q2_library_book'))return say('Clara',ok('q2_library_book')?'Thank you again!':'Shh! Come back after you meet Elena.');if(F('found_lost_book')){if(!F('mateo'))return say('Clara','You found it! Mateo has a question for you.');return say('Clara','You found it! You are amazing, Nelly!',[['You’re welcome!',()=>done('q2_library_book','Book Detective')]])}say('Clara','Shh, hello! I lost my Blue Dictionary. Can you help me?',[['Yes, of course! I can look for it.',()=>say('Clara','Thank you! Check near the green table and the tall shelf on the right.')],['What does it look like?',()=>say('Clara','It is big, blue, and has the word “ENGLISH” on the front!')]])},
+Mateo(){if(F('mateo'))return say('Mateo','“Friendly”. I remember now!');quiz('Mateo',[['mateo','What does “friendly” mean?',['Nice and kind to people.',5],['Very angry and loud.','Hmm, no! It comes from the word “friend”.']]],()=>say('Mateo','Yes! Thank you!'))},
+David(){if(!on('q3_cafeteria_order'))return say('David','Hello! Nice to see you!');if(F('ordered_horchata'))return say('David','Please take the water to Lucía.');const b=()=>talk.David();say('David','Welcome to the cafeteria! What would you like today?',[['Give me horchata now.',retry('David','Oops! Be more polite: “Can I have… please?”',b)],['Can I have a horchata and fartons, please?',()=>{flag('ordered_horchata');item('horchata');item('water');say('David','Perfect English! Can you take this water to Lucía?')}],['I want a water, please.',retry('David','Nice try! Use “Can I have…?”',b)]])},
+Lucía(){if(!F('ordered_horchata')||ok('q3_cafeteria_order'))return say('Lucía','Gym class makes me so thirsty!');const e=t=>()=>{S.inventory=S.inventory.filter(i=>i!='water');done('q3_cafeteria_order','Polite Star');say('Lucía',t)};say('Lucía','Oh, thank you so much! I am so thirsty!',[['You’re welcome! Enjoy your water.',e('Thanks, Nelly! You are so kind!')],['No problem, see you later!',e('See you later, Nelly!')]])},
+Ana(){if(!on('q4_english_quiz'))return say('Ana',ok('q4_english_quiz')?'Great work today!':'Meet Principal Elena first, please.');quiz('Ana',[['a1','She ___ to school every day.',['goes',10],['go','Remember the -s for he/she/it!'],true],['a2','Which sentence is correct?',['I agree with you.',10],['I am agree with you.','We don’t use “am” with “agree”!'],true],['a3','What is the past tense of “eat”?',['ate',10],['eated','“Eat” is an irregular verb!']]],()=>{start('q5_music_stage','q6_art_room_colors');done('q4_english_quiz','Grammar Pro');say('Ana','Bravo, Nelly! Now visit the Art Room and the Music Room!')})},
+Hugo(){if(!on('q5_music_stage'))return say('Hugo',ok('q5_music_stage')?'The party is going to be epic!':'Finish Ana’s class, then help me!');quiz('Hugo',[['h1','Which word means a person who sings?',['Singer'],['Dancer','A dancer moves to the music!']],['h2','If the music is very good, we say…',['It is amazing!'],['It is boring!','Boring means not fun!'],true]],()=>{item('vip_pass');done('q5_music_stage','Music Star');say('Hugo','YES! Take this VIP Pass!')})},
+Marta(){if(!on('q6_art_room_colors'))return say('Marta',ok('q6_art_room_colors')?'Lovely colors!':'Come back after English class.');if(!(F('yellow')&&F('blue')))return say('Marta','We are painting Malvarrosa beach. Bring me the sun color and the sea color.');const e=()=>{pts(10);done('q6_art_room_colors','Creative Artist');say('Marta','Beautiful! Thank you!')};say('Marta','Thank you! What do you like most about the beach?',[['I love the warm sun and blue sea.',e],['I like swimming with my friends.',e]])},
+Max(){say('Max','Woof! Woof!',[['Pet Max',()=>say('Max','♥ ♥ Good boy, Max!')],['Say hello in English',()=>say('Max','Woof! Happy dog!')]])},
+Leo(){if(F('hoop'))return say('Leo','Nice shot before!');quiz('Leo',[['hoop','Let’s shoot! What color is a basketball?',['Orange',5],['Purple','Look at the ball again!']]],()=>say('Leo','Swish!'))},
+Paco(){say('Paco','Did you know you can press Q to see your quests?')},
+Valentina(){say('Valentina','I love painting. What is your favorite color?')},
+Carlos(){say('Carlos','Music helps you learn English. Sing along!')}};
+function finale(){const e=()=>{done('q7_final_showcase','EPLA Superstar');show(`<h2>EPLA Superstar, Nelly! 🎉🎊</h2><p>Points: ${base}<br>Quests: 14/14<br>Badges: ${S.badges.join(', ')}</p><a href="/">Save and return to feed</a>`)};say('Sofi','Nelly!! You helped the whole school and spoke amazing English all day!',[['Next',()=>say('Elena','We are so proud of you. Here is your EPLA Superstar certificate!',[['Thank you! Today was the best day ever!',e],['I love learning English with my friends!',e]])]])}
+/* rooms: [color,x,y,w,h,solid] ; doors: side->room */
+const many=(n,f)=>[...Array(n)].map((_,i)=>f(i));
+const ROOMS={
+courtyard:{n:'Courtyard',f:'#d9b382',d:{up:'classroom',down:'cafeteria'},p:[['#f4f1ea',0,0,220,55,1],['#f4f1ea',260,0,220,55,1],...many(8,i=>['#8b7d6b',i*60+14,18,32,37]),['#7fa65a',40,95,110,60],['#bdb9ad',85,75,20,55,1],['#4d86c6',330,70,130,90],['#c2694f',60,235,80,10,1],['#2f6b3f',20,75,22,30,1],['#2f6b3f',290,190,28,36,1]]},
+classroom:{n:'English Class',f:'#c8a27c',d:{up:'hallway',down:'courtyard'},p:[['#2f5d46',80,20,130,34,1],['#2f5d46',270,20,130,34,1],...many(6,i=>['#e3b577',70+(i%3)*140,120+(i/3|0)*60,60,24,1])]},
+hallway:{n:'Main Hallway',f:'#e8d8c3',d:{up:'music_room',down:'classroom',left:'art_room',right:'library'},p:[...many(8,i=>['#5b7fa6',30+i*22,24,20,40,1]),['#a0703c',290,24,80,36,1],['#ffd166',400,30,30,34,1]]},
+library:{n:'Library',f:'#cfd0cc',d:{left:'hallway'},p:[...many(4,i=>['#8a4f32',50+i*105,20,90,50,1]),...many(36,i=>[['#a33','#365','#ddc','#357'][i%4],55+(i%9)*45,28+(i/9|0)*9,7,8]),['#d98e5a',90,150,90,30,1],['#4f8a5b',290,145,90,30,1]]},
+art_room:{n:'Art Room',f:'#f4dfba',d:{right:'hallway'},p:[['#b98a55',90,60,30,45,1],['#fff',94,64,22,26],['#b98a55',340,60,30,45,1],['#fff',344,64,22,26]]},
+music_room:{n:'Music Room',f:'#e3c08d',d:{down:'hallway'},p:[['#b5702f',60,20,360,75,1],['#eee',220,70,70,14],['#222',80,45,30,45],['#222',370,45,30,45],...many(12,i=>['#caa15f',60+(i%6)*65,180+(i/6|0)*30,45,14,1])]},
+cafeteria:{n:'Cafeteria',f:'#a9a9a6',d:{up:'courtyard'},p:[...many(32,i=>[i%2?'#2f4a8a':'#e6dcc0',i*15,i%2?20:35,15,15]),['#b8c0c6',100,110,280,24,1],['#eee',90,170,50,30,1],['#eee',335,195,50,30,1]]}};
+const SPOT={courtyard:[['id',100,240,'Bench']],library:[['wrong',95,78,'Shelf A'],['book',410,78,'Shelf B']],hallway:[['board',330,66,'Photos']],art_room:['red','yellow','green','blue','black'].map((c,i)=>[c,140+i*50,200,c])};
+function use(s){if(s=='id'){if(F('id'))return say('Nelly','Just a bench.');flag('id');item('student_id');pts(5);return say('Nelly','You found: Student ID Card!')}
+if(s=='wrong')return say('Nelly','Just math books here. Try another shelf!');
+if(s=='book'){if(!on('q2_library_book')||F('found_lost_book'))return say('Nelly','Lots of good books.');flag('found_lost_book');pts(5);return say('Nelly','You found the Blue Dictionary!')}
+if(s=='board')return show('<h2>School photos</h2>'+many(4,i=>`<canvas width="96" height="54" data-p="${i+1}" style="width:100%;image-rendering:pixelated"></canvas>`).join('')+'<p>Our school. Our friends.</p>',()=>document.querySelectorAll('[data-p]').forEach(c=>{const m=new Image;m.onload=()=>{const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(m,0,0,96,54)};m.onerror=()=>c.remove();m.src=`assets/photos/${c.dataset.p}.jpg`}));
+if(on('q6_art_room_colors')&&(s=='yellow'||s=='blue')){flag(s);return say('Nelly',`You picked up the ${s} paint!`)}say('Nelly',`This is ${s} paint.`)}
+function show(h,f){close();const m=$('#modal');m.innerHTML=h+'<p><button>Close</button></p>';m.hidden=false;m.querySelector('button').onclick=()=>m.hidden=true;f&&f();m.querySelector('button').focus()}
+const log=()=>S&&show('<h2>Quests</h2>'+Object.entries(QN).map(([k,[n,t]])=>`<p>${ok(k)?'✓':on(k)?'!':'🔒'} <b>${n}</b><br>${t}</p>`).join(''));
+const bag=()=>S&&show(`<h2>Bag</h2><p>${S.inventory.join(', ').replaceAll('_',' ')||'Empty'}</p><h2>Badges</h2><p>${S.badges.join(', ')||'None yet'}</p>`);
+/* new wing: room, quest, teacher, color, title, questions [q,right,wrong,hint] */
+const EXTRA=[
+['cloister','q8','Padre Luis','#6d4c2f','Cloister garden',[['A tree is a…','plant','animal','Trees grow in the ground.'],['The statue is ___ the garden.','in','at to','We say “in the garden”.'],['The opposite of “old” is…','new','big','Think about a phone you just bought.']]],
+['auditorium','q9','Rosa','#8e3b60','On stage',[['Nice to ___ you.','meet','know','We say it the first time.'],['I ___ fourteen years old.','am','have','In English, age uses “be”.'],['People clap ___ the show.','after','under','It means when it ends.']]],
+['courts','q10','Coach Toni','#c0392b','Sports day',[['I ___ basketball on Fridays.','play','do','Ball games use “play”.'],['She can ___ very fast.','run','runs','After “can”, no -s.'],['We are ___ now.','playing','play','“Now” needs -ing.']]],
+['pabellon','q11','Marcos','#1f6f8b','Team captain',[['There ___ five players.','are','is','Five is plural.'],['Who is ___, you or me?','faster','more fast','Short words add -er.'],['Yesterday we ___ the match.','won','win','Past of “win”.']]],
+['lab','q12','Dr. Vera','#2e8b57','Science lab',[['Water boils at 100 ___.','degrees','meters','Temperature!'],['The sun is a ___.','star','planet','It makes its own light.'],['___ you like science?','Do','Are','Questions with “like” use “do”.']]],
+['computers','q13','Iván','#34495e','Computer room',[['You type with a…','keyboard','screen','It has letters.'],['Never share your ___.','password','homework','It keeps your account safe.'],['I ___ sent the email.','have','has','“I” goes with “have”.']]],
+['dining','q14','Cook Pilar','#b9770e','Lunch time',[['Can I have ___ apple?','an','a','Apple starts with a vowel.'],['How ___ water do you want?','much','many','You cannot count water.'],['This paella is ___!','delicious','boring','Good food is…']]]];
+EXTRA.forEach(([room,id,n,c,title,qs])=>{QN[id]=[title,'Answer '+n+' in the '+room+'.',30];NPC.push([n,room,240,115,c]);
+talk[n]=()=>{if(S.quests[id]=='locked')return say(n,'Meet Principal Elena first.');if(ok(id))return say(n,'Great job, Nelly!');quiz(n,qs.map(([q,a,w,h],i)=>[id+'_'+i,q,[a],[w,h],i%2==0]),()=>{done(id,title);say(n,'Excellent! You finished “'+title+'”.')})}});
+/* map */
+const links=(a,side,b)=>{const back={up:'down',down:'up',left:'right',right:'left'}[side];ROOMS[a].d[side]=b;ROOMS[b].d[back]=a};
+Object.assign(ROOMS,{
+cloister:{n:'Cloister',f:'#d9a982',d:{},p:[['#eee9e0',0,0,480,55,1],...many(7,i=>['#c9a66b',20+i*66,20,46,35]),...many(7,i=>['#8d8578',28+i*66,30,30,25]),['#6f9a4c',90,165,300,55],['#cfcbc0',226,150,28,45,1],['#2f6b3f',120,175,30,25,1],['#2f6b3f',330,175,30,25,1]]},
+auditorium:{n:'Auditorium',f:'#e8c99a',d:{},p:[['#a8621f',60,20,360,50,1],['#ddd',130,40,20,34],...many(8,i=>['#c98d45',i%2?280:60,135+(i/2|0)*27,140,12,1])]},
+courts:{n:'Sports Courts',f:'#a7a7a7',d:{},p:[['#4d86c6',60,60,170,80],['#b8655a',250,60,170,80],['#6fa587',120,165,240,70],['#fff',239,165,2,70],['#333',70,85,6,30,1],['#333',404,85,6,30,1]]},
+pabellon:{n:'Pabellón',f:'#d8b98c',d:{},p:[['#e8dcc0',0,0,480,60,1],['#556b45',170,18,140,8],['#44505e',40,36,400,24],['#fff',90,120,300,2],['#fff',90,220,300,2],['#c2694f',60,90,70,20,1],['#c2694f',350,90,70,20,1]]},
+lab:{n:'Science Lab',f:'#c5d8df',d:{},p:[['#2f5d46',160,20,160,32,1],...many(4,i=>['#eceff1',70+(i%2)*240,135+(i/2|0)*55,100,24,1]),...many(8,i=>[['#e74c3c','#2ecc71','#3498db','#f1c40f'][i%4],82+(i%4)*24+(i/4|0)*240,126,9,12])]},
+computers:{n:'Computer Room',f:'#b7b3c6',d:{},p:[...many(6,i=>['#8a6a4a',60+(i%3)*140,155+(i/3|0)*50,80,18,1]),...many(6,i=>['#1b2a41',84+(i%3)*140,138+(i/3|0)*50,30,18])]},
+dining:{n:'Dining Hall',f:'#9c9c9c',d:{},p:[...many(64,i=>[(i+(i/32|0))%2?'#2f4a8a':'#e6dcc0',(i%32)*15,20+(i/32|0)*15,15,15]),['#c9d1d6',90,70,300,26,1],['#eee',80,175,100,30,1],['#eee',300,175,100,30,1]]}});
+links('courtyard','left','cloister');links('courtyard','right','courts');links('cloister','left','auditorium');links('courts','right','pabellon');links('classroom','left','lab');links('classroom','right','computers');links('cafeteria','right','dining');
+const got=k=>k in S.flags,roomTasks=k=>{const ids=NPC.filter(a=>a[1]==k).map(a=>({Elena:'q1_welcome',Clara:'q2_library_book',David:'q3_cafeteria_order',Ana:'q4_english_quiz',Hugo:'q5_music_stage',Marta:'q6_art_room_colors'}[a[0]]||(EXTRA.find(e=>e[2]==a[0])||[])[1])).filter(Boolean);return [S.visited.includes(k),got('star_'+k),...ids.map(ok),...(k=='courtyard'?[ok('q7_final_showcase')]:[])]};
+const pct=a=>Math.round(a.filter(Boolean).length/a.length*100);
+function map(){if(!S)return;const pos={courtyard:[0,0]},list=['courtyard'];for(const k of list){for(const [s,t] of Object.entries(ROOMS[k].d))if(!pos[t]){const [x,y]=pos[k];pos[t]=[x+(s=='right')-(s=='left'),y+(s=='down')-(s=='up')];list.push(t)}}
+show(`<h2>School map: ${pct(list.flatMap(roomTasks))}% completed</h2><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:17px;text-align:center">${list.map(k=>{const [x,y]=pos[k],p=pct(roomTasks(k));return `<div style="grid-area:${y+4}/${x+3};border:3px solid ${k==S.room?'#ee2a7b':'#2b2d42'};background:${p==100?'#a8dca0':p?'#ffe3a0':'#ddd'}">${S.visited.includes(k)?ROOMS[k].n:'?'}<br>${p}%</div>`}).join('')}</div><p>Visit each room, find its ⭐ and finish its tasks. Pink border: you are here.</p>`)}
+/* daily limit */
+const LIMIT=1800;let today,locked=false;
+function newDay(d){if(!d)return;today=d;if(S.day!=d){S.day=d;S.used=0;locked=false;$('#lock').hidden=true}}
+const left=()=>{const s=Math.max(0,LIMIT-S.used);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+function tick(){if(!S||document.hidden||locked)return;if(S.used<LIMIT)S.used++;hud();if(S.used==LIMIT-300)say('Elena','Five minutes left for today, Nelly!');if(S.used>=LIMIT){locked=true;keys={};close();$('#modal').hidden=true;$('#lock').hidden=false;save()}}
+/* drawing */
+function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x|0,y|0,w,h)}
+function person(c,x,y,col,step=0){rect(c,x-6,y-20,12,11,'#2b2d42');rect(c,x-4,y-16,8,7,'#f1c49b');rect(c,x-6,y-9,12,7,col);rect(c,x-4,y-2,3,3-step,'#2b2d42');rect(c,x+1,y-2,3,2+step,'#2b2d42')}
+function mark(n){const m={Sofi:on('q7_final_showcase')||!F('met_sofi')?'!':'',Elena:on('q1_welcome')?(F('id')?'!':'?'):'',Clara:on('q2_library_book')?(F('found_lost_book')?'?':'!'):'',Mateo:F('mateo')?'✓':'!',David:on('q3_cafeteria_order')?(F('ordered_horchata')?'?':'!'):'',Lucía:on('q3_cafeteria_order')&&F('ordered_horchata')?'!':'',Ana:on('q4_english_quiz')?'!':'',Hugo:on('q5_music_stage')?'!':'',Marta:on('q6_art_room_colors')?'!':'',Leo:F('hoop')?'✓':'!'}[n];const q={Sofi:'q7_final_showcase',Elena:'q1_welcome',Clara:'q2_library_book',David:'q3_cafeteria_order',Ana:'q4_english_quiz',Hugo:'q5_music_stage',Marta:'q6_art_room_colors'}[n];return m||(q&&ok(q)?'✓':'')}
+const folk=()=>NPC.filter(a=>a[1]==S.room).concat(S.room=='courtyard'&&on('q7_final_showcase')?[['Elena','courtyard',240,150,'#6b4c9a']]:[]);
+const hit=(x,y)=>x<8||x>472||y<30||y>266||ROOMS[S.room].p.some(([,a,b,w,h,s])=>s&&x+5>a&&x-5<a+w&&y>b&&y-6<b+h);
+const DOOR={up:[220,0,40,14,240,240],down:[220,256,40,14,240,85],left:[0,120,14,40,450,145],right:[466,120,14,40,30,145]};
+let walk=0;function loop(){const r=ROOMS[S.room];
+if(!locked&&$('#dlg').hidden&&$('#modal').hidden){const dx=!!(keys.d||keys.arrowright)-!!(keys.a||keys.arrowleft),dy=!!(keys.s||keys.arrowdown)-!!(keys.w||keys.arrowup);const v=keys.shift?3:2;walk=dx||dy?walk+1:0;if(!hit(S.x+dx*v,S.y))S.x+=dx*v;if(!hit(S.x,S.y+dy*v))S.y+=dy*v;
+for(const k in r.d){const [x,y,w,h]=DOOR[k];if(S.x>x-8&&S.x<x+w+8&&S.y>y-8&&S.y<y+h+22){const to=r.d[k],back=DOOR[k];S.room=to;S.x=back[4];S.y=back[5];if(to=='classroom'&&k=='down')S.y=80;fade=1;keys={};hud();save();break}}}
+const cur=ROOMS[S.room];rect(g,0,0,480,270,cur.f);for(let x=0;x<480;x+=32)rect(g,x,0,1,270,'#0001');cur.p.forEach(([c,x,y,w,h])=>rect(g,x,y,w,h,c));
+for(const k in cur.d){const [x,y,w,h]=DOOR[k];rect(g,x,y,w,h,'#2b2d42')}
+g.font='10px VT323,monospace';g.textAlign='center';near=null;let best=34;
+const see=(x,y,fn)=>{const d=Math.hypot(S.x-x,S.y-y);if(d<best){best=d;near=fn}};
+(SPOT[S.room]||[]).forEach(([id,x,y,l])=>{if(!(id=='id'&&F('id')))rect(g,x-5,y-10,10,10,S.room=='art_room'?id:'#ffd166');g.fillStyle='#2b2d42';g.fillText(l,x,y+10);see(x,y,()=>use(id))});
+folk().forEach(([n,,x,y,c])=>{person(g,x,y,c);g.fillStyle='#2b2d42';g.fillText(n,x,y+11);const m=mark(n);if(m){rect(g,x-5,y-34,10,12,m=='!'?'#ffd166':m=='?'?'#0095f6':'#7bc67e');g.fillStyle='#000';g.fillText(m,x,y-25)}see(x,y,talk[n])});
+const st='star_'+S.room;if(!got(st)){g.fillStyle='#000';g.font='18px serif';g.fillText('⭐',430,235);if(Math.hypot(S.x-430,S.y-232)<14){flag(st);pts(3)}}if(!S.visited.includes(S.room)){S.visited.push(S.room);save()}
+person(g,S.x,S.y,'#ee2a7b',walk>>3&1);if(near){g.fillStyle='#000';g.fillText('E',S.x,S.y-24)}
+if(fade>0){rect(g,0,0,480,270,`rgba(0,0,0,${fade})`);fade-=.08}requestAnimationFrame(loop)}
+function act(){if(!locked&&$('#dlg').hidden&&$('#modal').hidden&&near){beep(440);near()}}
+onkeydown=e=>{const k=e.key.toLowerCase();if(locked)return;if(k=='m')return map();if(k=='escape'){close();$('#modal').hidden=true;return}
+if(!$('#dlg').hidden){const b=[...$('#opts').children],i=b.indexOf(document.activeElement);if(k.startsWith('arrow')&&b.length){e.preventDefault();b[(i+(/up|left/.test(k)?-1:1)+b.length)%b.length].focus()}if(k=='e'&&i>=0)b[i].click();return}
+if(k=='q')log();else if(k=='i')bag();else if(k=='e'||k==' '||k=='enter'){if($('#modal').hidden){e.preventDefault();act()}}else keys[k]=true};
+onkeyup=e=>delete keys[e.key.toLowerCase()];onblur=()=>keys={};
+document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=true;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>delete keys[b.dataset.k]});
+$('#act').onclick=act;$('#qb').onclick=log;$('#mb').onclick=map;$('#ib').onclick=bag;$('#mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'Sound off':'Sound on'};
+api().then(j=>{const s=j.state||{};base=s.pts||0;S=Object.assign({room:'courtyard',x:240,y:180,inventory:[],flags:{},quests:{},talked_to:[],rpg_pts:0,badges:[]},s.rpg);if(!ROOMS[S.room])S.room='courtyard';for(const k in QN)S.quests[k]=S.quests[k]||(k=='q1_welcome'||ok('q1_welcome')&&EXTRA.some(e=>e[1]==k)?'active':'locked');S.visited=S.visited||[];S.used=S.used||0;newDay(j.today);if(S.used>=LIMIT){locked=true;$('#lock').hidden=false}setInterval(tick,1000);hud();loop();setInterval(save,20000)}).catch(()=>$('#hud').textContent='Could not load. Refresh the page.');
+</script>
