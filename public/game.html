@@ -11,15 +11,16 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#1a1d2e;font-family:'Nunito',system-ui,sans-serif;color:#22263a}
 #canvas-wrap{position:fixed;inset:0;width:100vw;height:100vh}
 canvas{display:block;width:100%;height:100%}
-.hud-box{position:fixed;background:rgba(255,253,247,0.92);backdrop-filter:blur(8px);border:2px solid #2b2d42;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px 14px;z-index:10}
+.hud-box{position:fixed;background:rgba(255,253,247,0.94);backdrop-filter:blur(8px);border:2px solid #2b2d42;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px 14px;z-index:10}
 #hud{top:10px;left:10px;font-size:14px;line-height:1.35;font-weight:700}
 #hud .room-name{font-size:16px;color:#ee2a7b;font-weight:800}
-#top-bar{position:fixed;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:10;justify-content:flex-end;max-width:65vw}
+#top-bar{position:fixed;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:10;justify-content:flex-end;max-width:70vw}
 button,a.btn{font:inherit;font-size:13px;font-weight:700;background:#fffdf7;color:#2b2d42;border:2px solid #2b2d42;border-radius:10px;padding:6px 11px;cursor:pointer;text-decoration:none;box-shadow:0 2px 0 #2b2d42;transition:transform .08s,background .15s}
 button:hover,a.btn:hover{background:#fff3c4;transform:translateY(-1px)}
 button:active,a.btn:active{transform:translateY(1px);box-shadow:none}
 button.primary{background:#0095f6;color:#fff;border-color:#0069b4;box-shadow:0 2px 0 #0069b4}
 button.pink{background:#ee2a7b;color:#fff;border-color:#a81652;box-shadow:0 2px 0 #a81652}
+button.danger{background:#ef4444;color:#fff;border-color:#b91c1c;box-shadow:0 2px 0 #b91c1c}
 #prompt{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#2b2d42;color:#fff;padding:7px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:11;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #dlg{left:50%;bottom:16px;transform:translateX(-50%);width:min(700px,94vw);display:flex;flex-direction:column;gap:8px;z-index:20}
 #dlg-head{display:flex;justify-content:space-between;align-items:center}
@@ -30,7 +31,7 @@ button.pink{background:#ee2a7b;color:#fff;border-color:#a81652;box-shadow:0 2px 
 #modal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,92vw);max-height:84vh;overflow-y:auto;z-index:30;padding:16px 20px}
 #modal h2{font-size:20px;margin-bottom:8px;color:#2b2d42}
 #modal p{font-size:14px;margin:6px 0;line-height:1.4}
-#minimap{position:fixed;right:12px;bottom:12px;width:190px;padding:8px;z-index:10}
+#minimap{position:fixed;right:12px;bottom:12px;width:210px;padding:8px;z-index:10}
 #minimap-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;font-size:10px;text-align:center}
 .mm-cell{border:1.5px solid #2b2d42;border-radius:5px;padding:3px 1px;cursor:pointer;background:#e5e7eb;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mm-cell.here{border-color:#ee2a7b;background:#ffe0ed;color:#a81652}
@@ -60,6 +61,7 @@ button.pink{background:#ee2a7b;color:#fff;border-color:#a81652;box-shadow:0 2px 
   <button id="btn-map">🗺 Map (M)</button>
   <button id="btn-quests">📜 Quests (Q)</button>
   <button id="btn-bag">🎒 Bag (I)</button>
+  <button id="btn-restart" class="danger">🔄 Restart</button>
   <a href="/" class="btn pink">← Feed</a>
 </div>
 
@@ -276,7 +278,6 @@ function quiz(n,list,end,i=0){
 }
 
 /* ====== INTERACTIVE ENGLISH MINI-GAMES ====== */
-// 1. HERO DANCE (Music Room)
 function openHeroDance(){
   let score=0,combo=0,notes=[],running=true,lastSpawn=0,startTime=performance.now();
   const duration=22000;
@@ -336,7 +337,6 @@ function openHeroDance(){
   });
 }
 
-// 2. ENGLISH PING PONG (Pabellón)
 function openPingPong(){
   const qs=[
     {q:'Past tense of "go"?',opts:['went','goed'],a:0},
@@ -399,7 +399,6 @@ function openPingPong(){
   });
 }
 
-// 3. BASKETBALL FREE-THROW (Sports Courts)
 function openBasketball(){
   let pos=0,dir=1,shots=0,made=0,running=true;
   showModal(`<h2>🏀 Basketball Free-Throw!</h2>
@@ -435,7 +434,6 @@ function openBasketball(){
   });
 }
 
-// 4. CAFETERIA ORDER TRAY
 function openCafeteriaTray(){
   const need=['horchata','fartons','water'];
   let picked=[];
@@ -463,7 +461,6 @@ function openCafeteriaTray(){
   });
 }
 
-// 5. LIBRARY WORD MATCH
 function openWordMatch(){
   const pairs=[['friendly','nice & kind'],['library','place with books'],['quick','fast'],['happy','glad']];
   let idx=0;
@@ -487,6 +484,28 @@ function openWordMatch(){
   }
   render();
 }
+
+/* ====== RESTART GAME BUTTON ====== */
+$('#btn-restart').onclick=()=>{
+  showModal(`<h2>🔄 Restart All Game?</h2>
+    <p>Are you sure you want to reset all quests, stars, badges, and points back to the very beginning?</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+      <button id="rs-yes" class="danger">Yes, Restart Everything</button>
+    </div>`,()=>{
+    $('#rs-yes').onclick=()=>{
+      localStorage.removeItem('nelly_rpg_3d');
+      base=0;
+      S=DEFAULT_RPG();
+      S.quests={q1_welcome:'active'};
+      player.position.set(S.x,0,S.z);
+      applyNellyOutfit();
+      buildRoom('courtyard');
+      save();
+      $('#modal').hidden=true;
+      toast('Game restarted! Welcome back to EPLA!');
+    };
+  });
+};
 
 /* ====== WARDROBE CUSTOMIZER ====== */
 $('#btn-wardrobe').onclick=()=>{
@@ -516,21 +535,177 @@ $('#btn-wardrobe').onclick=()=>{
 
 /* ====== SCHOOL ROOMS & CONNECTIONS ====== */
 const ROOMS={
-  courtyard:{n:'Courtyard',bg:'#e6cfa8',sky:'#8ecae6',d:{up:'classroom',down:'cafeteria',left:'cloister',right:'courts'},grid:[2,2]},
-  classroom:{n:'English Class',bg:'#d9c0a3',sky:'#c8e7ff',d:{up:'hallway',down:'courtyard',left:'lab',right:'computers'},grid:[1,2]},
-  hallway:{n:'Main Hallway',bg:'#eadbc8',sky:'#dfe8f0',d:{up:'music_room',down:'classroom',left:'art_room',right:'library'},grid:[0,2]},
-  library:{n:'Library',bg:'#d4d5cf',sky:'#e8eef2',d:{left:'hallway'},grid:[0,3]},
-  art_room:{n:'Art Room',bg:'#f7e4c6',sky:'#fcecc9',d:{right:'hallway'},grid:[0,1]},
-  music_room:{n:'Music Room',bg:'#e5c494',sky:'#2e2444',d:{down:'hallway'},grid:[-1,2]},
-  cafeteria:{n:'Cafeteria',bg:'#b8bcc2',sky:'#e6e9ed',d:{up:'courtyard',right:'dining'},grid:[3,2]},
-  cloister:{n:'Cloister',bg:'#d9b28a',sky:'#a2d2ff',d:{right:'courtyard',left:'auditorium'},grid:[2,1]},
-  auditorium:{n:'Auditorium',bg:'#e3c090',sky:'#5b3a24',d:{right:'cloister'},grid:[2,0]},
-  courts:{n:'Sports Courts',bg:'#9ca3af',sky:'#8ecae6',d:{left:'courtyard',right:'pabellon'},grid:[2,3]},
-  pabellon:{n:'Pabellón',bg:'#8f96a3',sky:'#cfe8ef',d:{left:'courts'},grid:[2,4]},
-  lab:{n:'Science Lab',bg:'#c5dbe2',sky:'#dbeafe',d:{right:'classroom'},grid:[1,1]},
-  computers:{n:'Computer Room',bg:'#c1bfd1',sky:'#cbd5e1',d:{left:'classroom'},grid:[1,3]},
-  dining:{n:'Dining Hall',bg:'#aeb2b8',sky:'#e2e8f0',d:{left:'cafeteria'},grid:[3,3]}
+  courtyard:{n:'Courtyard',bg:'#d9b382',sky:'#72bce6',d:{up:'classroom',down:'cafeteria',left:'cloister',right:'courts'},grid:[2,2]},
+  classroom:{n:'English Class',bg:'#c8a27c',sky:'#b6d8f2',d:{up:'hallway',down:'courtyard',left:'lab',right:'computers'},grid:[1,2]},
+  hallway:{n:'Main Hallway',bg:'#dfd0bc',sky:'#d0dce6',d:{up:'music_room',down:'classroom',left:'art_room',right:'library'},grid:[0,2]},
+  library:{n:'Library',bg:'#c7c9c2',sky:'#dce4eb',d:{left:'hallway'},grid:[0,3]},
+  art_room:{n:'Art Room',bg:'#ebd5b3',sky:'#f7e4c6',d:{right:'hallway'},grid:[0,1]},
+  music_room:{n:'Music Room',bg:'#d9b482',sky:'#261e3a',d:{down:'hallway'},grid:[-1,2]},
+  cafeteria:{n:'Cafeteria',bg:'#9ea3aa',sky:'#dde2e8',d:{up:'courtyard',right:'dining'},grid:[3,2]},
+  cloister:{n:'Cloister',bg:'#d1a47b',sky:'#8ec5f0',d:{right:'courtyard',left:'auditorium'},grid:[2,1]},
+  auditorium:{n:'Auditorium',bg:'#cfa574',sky:'#4a2f1d',d:{right:'cloister'},grid:[2,0]},
+  courts:{n:'Sports Courts',bg:'#8d949e',sky:'#72bce6',d:{left:'courtyard',right:'pabellon'},grid:[2,3]},
+  pabellon:{n:'Pabellón',bg:'#818894',sky:'#bcdbe6',d:{left:'courts'},grid:[2,4]},
+  lab:{n:'Science Lab',bg:'#b4cad1',sky:'#cce0f5',d:{right:'classroom'},grid:[1,1]},
+  computers:{n:'Computer Room',bg:'#b0aec2',sky:'#bfc9d6',d:{left:'classroom'},grid:[1,3]},
+  dining:{n:'Dining Hall',bg:'#9a9ea6',sky:'#d2d8e0',d:{left:'cafeteria'},grid:[3,3]}
 };
+
+/* ====== RICH CANVAS TEXTURES (NO MORE WASHED-OUT WHITE!) ====== */
+function makeTex(w,h,drawFn,repX=1,repY=1){
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d');
+  drawFn(ctx,w,h);
+  const tx=new THREE.CanvasTexture(cv);
+  if(repX>1||repY>1){
+    tx.wrapS=tx.wrapT=THREE.RepeatWrapping;
+    tx.repeat.set(repX,repY);
+  }
+  tx.needsUpdate=true;
+  return tx;
+}
+
+function getFloorTexture(k){
+  if(k==='cafeteria'||k==='dining'){
+    // Speckled terrazzo floor matching cafeteria photo
+    return makeTex(256,256,(c,w,h)=>{
+      c.fillStyle='#a8adb3';c.fillRect(0,0,w,h);
+      for(let i=0;i<220;i++){
+        c.fillStyle=['#787e87','#c8cdd4','#525861','#dce0e6'][i%4];
+        c.fillRect(Math.random()*w,Math.random()*h,3+Math.random()*4,3+Math.random()*4);
+      }
+      c.strokeStyle='rgba(0,0,0,0.08)';c.lineWidth=2;
+      c.strokeRect(0,0,128,128);c.strokeRect(128,0,128,128);
+      c.strokeRect(0,128,128,128);c.strokeRect(128,128,128,128);
+    },4,3);
+  }
+  if(k==='courtyard'||k==='cloister'){
+    // Warm Valencia sandstone paving
+    return makeTex(256,256,(c,w,h)=>{
+      c.fillStyle='#d4ad7d';c.fillRect(0,0,w,h);
+      c.strokeStyle='rgba(105,72,38,0.22)';c.lineWidth=3;
+      for(let y=0;y<h;y+=64){
+        for(let x=0;x<w;x+=64){
+          c.fillStyle=['#d9b382','#cfa472','#d6ae7e','#cb9f6d'][((x/64)+(y/64))%4];
+          c.fillRect(x,y,64,64);
+          c.strokeRect(x,y,64,64);
+        }
+      }
+    },4,3);
+  }
+  if(k==='library'||k==='music_room'||k==='auditorium'||k==='classroom'){
+    // Warm wooden parquet planks
+    return makeTex(256,256,(c,w,h)=>{
+      c.fillStyle='#b88b5a';c.fillRect(0,0,w,h);
+      for(let y=0;y<h;y+=32){
+        c.fillStyle=(y/32)%2?'#be9260':'#b08250';
+        c.fillRect(0,y,w,30);
+        c.fillStyle='rgba(60,35,15,0.18)';
+        c.fillRect(0,y+30,w,2);
+      }
+    },4,3);
+  }
+  // Soft grid tiles for other rooms
+  return makeTex(128,128,(c,w,h)=>{
+    c.fillStyle=ROOMS[k].bg;c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(0,0,0,0.08)';c.lineWidth=2;
+    c.strokeRect(0,0,64,64);c.strokeRect(64,64,64,64);
+  },4,3);
+}
+
+function getBackWallTexture(k){
+  if(k==='cafeteria'||k==='dining'){
+    // Crisp white wall + blue/white diamond tile band matching photo!
+    return makeTex(512,256,(c,w,h)=>{
+      c.fillStyle='#e8e4dc';c.fillRect(0,0,w,h);
+      c.fillStyle='#d4d0c7';c.fillRect(0,h-36,w,36);
+      for(let x=0;x<w;x+=32){
+        c.fillStyle='#f4f4f4';c.fillRect(x,110,32,64);
+        c.fillStyle=(x/32)%2?'#2c4a7c':'#5474a8';
+        c.beginPath();c.moveTo(x+16,114);c.lineTo(x+30,142);c.lineTo(x+16,170);c.lineTo(x+2,142);c.closePath();c.fill();
+      }
+      c.fillStyle='#2c4a7c';c.fillRect(0,106,w,4);c.fillRect(0,174,w,4);
+    });
+  }
+  if(k==='cloister'){
+    // Upper facade + green-framed windows + sandstone arches
+    return makeTex(512,256,(c,w,h)=>{
+      c.fillStyle='#dfd9cf';c.fillRect(0,0,w,h);
+      for(let i=0;i<6;i++){
+        const x=24+i*82;
+        c.fillStyle='#4a5d54';c.fillRect(x,20,38,76);
+        c.fillStyle='#8db3c4';c.fillRect(x+5,25,12,30);c.fillRect(x+21,25,12,30);
+        c.fillRect(x+5,60,12,30);c.fillRect(x+21,60,12,30);
+        c.fillStyle='#c99e63';
+        c.beginPath();c.arc(x+19,175,32,Math.PI,0);c.lineTo(x+51,256);c.lineTo(x-13,256);c.closePath();c.fill();
+        c.fillStyle='#73685c';
+        c.beginPath();c.arc(x+19,180,22,Math.PI,0);c.lineTo(x+41,256);c.lineTo(x-3,256);c.closePath();c.fill();
+      }
+    });
+  }
+  if(k==='pabellon'){
+    // Cream facade with "PABELLÓN Bodas de Oro" sign & dark green roof band
+    return makeTex(512,256,(c,w,h)=>{
+      c.fillStyle='#e5dac5';c.fillRect(0,0,w,h);
+      c.fillStyle='#4b6958';c.fillRect(0,0,w,36);
+      c.fillStyle='#2b2d42';c.font='bold 42px Nunito';c.textAlign='center';
+      c.fillText('PABELLÓN',256,110);
+      c.font='bold 22px Nunito';c.fillText('Bodas de Oro',256,144);
+      c.fillStyle='#3b4b57';c.fillRect(56,178,400,78);
+      for(let i=0;i<8;i++){c.fillStyle='#6f8a9c';c.fillRect(66+i*48,186,38,62);}
+    });
+  }
+  if(k==='auditorium'){
+    // Rich wood-panelled auditorium wall
+    return makeTex(512,256,(c,w,h)=>{
+      c.fillStyle='#995e28';c.fillRect(0,0,w,h);
+      for(let x=0;x<w;x+=32){
+        c.fillStyle=(x/32)%2?'#a66930':'#8c5320';
+        c.fillRect(x,0,30,h);
+      }
+      c.fillStyle='#d4d4d4';c.fillRect(0,0,w,22);
+    });
+  }
+  if(k==='classroom'){
+    // Green chalkboard wall
+    return makeTex(512,256,(c,w,h)=>{
+      c.fillStyle='#e5dccb';c.fillRect(0,0,w,h);
+      c.fillStyle='#285940';c.fillRect(86,58,340,120);
+      c.strokeStyle='#8c5c32';c.lineWidth=8;c.strokeRect(86,58,340,120);
+      c.fillStyle='#eef7f2';c.font='bold 26px Nunito';c.textAlign='center';
+      c.fillText('Welcome to English Class!',256,115);
+      c.font='20px Nunito';c.fillText('She goes · I agree · eat → ate',256,148);
+    });
+  }
+  if(k==='library'){
+    // Colorful bookshelves wallpaper
+    return makeTex(512,256,(c,w,h)=>{
+      c.fillStyle='#c4a889';c.fillRect(0,0,w,h);
+      for(let s=0;s<3;s++){
+        const bx=22+s*162;
+        c.fillStyle='#6e3f20';c.fillRect(bx,28,140,228);
+        for(let r=0;r<5;r++){
+          for(let i=0;i<11;i++){
+            c.fillStyle=['#b33939','#2c5f8a','#d8c8a0','#3d7a5a','#7a4b82','#d9822b'][(r+i+s)%6];
+            c.fillRect(bx+8+i*11.5,38+r*42,9,32);
+          }
+        }
+      }
+    });
+  }
+  if(k==='music_room'){
+    return makeTex(512,256,(c,w,h)=>{
+      c.fillStyle='#2e2444';c.fillRect(0,0,w,h);
+      c.fillStyle='#ee2a7b';c.fillRect(0,180,w,12);
+      c.fillStyle='#ffd166';c.font='bold 42px Nunito';c.textAlign='center';
+      c.fillText('♪ HERO DANCE STAGE ♪',256,112);
+    });
+  }
+  return makeTex(256,256,(c,w,h)=>{
+    c.fillStyle='#ded7ca';c.fillRect(0,0,w,h);
+    c.fillStyle='#c9c0b0';c.fillRect(0,h-40,w,40);
+  });
+}
 
 /* ====== NPC DEFINITIONS ====== */
 const NPC_DATA=[
@@ -668,21 +843,24 @@ function finale(){
   showModal(`<h2>🎉 EPLA Superstar, Nelly!</h2><p>You completed the school adventure!<br>Points: <b>${base}</b><br>Badges: <b>${S.badges.join(', ')}</b></p>`);
 }
 
-/* ====== THREE.JS 3D SCENE SETUP ====== */
+/* ====== THREE.JS 3D SCENE SETUP (BALANCED LIGHTING — NO WHITE GLARE!) ====== */
 const scene=new THREE.Scene();
-scene.background=new THREE.Color('#8ecae6');
+scene.background=new THREE.Color('#72bce6');
 const camera=new THREE.PerspectiveCamera(50,window.innerWidth/window.innerHeight,0.1,100);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=0.95;
 $('#canvas-wrap').appendChild(renderer.domElement);
 
-const hemi=new THREE.HemisphereLight('#ffffff','#d8c8b4',0.9);
+// Softer, richer lighting so textures & colors POP instead of washing out to white
+const hemi=new THREE.HemisphereLight('#ffffff','#8c7a66',0.58);
 scene.add(hemi);
-const dir=new THREE.DirectionalLight('#fff8eb',0.85);
-dir.position.set(10,18,12);
+const dir=new THREE.DirectionalLight('#fff2dc',0.72);
+dir.position.set(10,16,12);
 dir.castShadow=true;
 dir.shadow.mapSize.set(1024,1024);
 scene.add(dir);
@@ -690,65 +868,56 @@ scene.add(dir);
 const roomGroup=new THREE.Group();
 scene.add(roomGroup);
 
-/* ====== CHARACTER BUILDER ====== */
-function makeMesh(geo,col,opts={}){
-  const mat=new THREE.MeshStandardMaterial({color:col,roughness:opts.r||0.6,metalness:opts.m||0.05});
+function makeMesh(geo,colOrMat,opts={}){
+  const mat=(colOrMat && colOrMat.isMaterial)
+    ? colOrMat
+    : new THREE.MeshStandardMaterial({color:colOrMat,roughness:opts.r||0.72,metalness:opts.m||0.05});
   const mesh=new THREE.Mesh(geo,mat);
   mesh.castShadow=true;mesh.receiveShadow=true;
   return mesh;
 }
 
-// Nelly: Morenita warm brown skin (#b97f56), clean uniform face, bouncy curly black hair
+/* ====== NELLY (MORENITA #b97f56 + CURLY BLACK HAIR) ====== */
 let nellyParts={};
 function buildNelly(){
   const g=new THREE.Group();
-  const skin='#b97f56'; // uniform warm brown / morenita tone, clearly lighter than black hair
+  const skin='#b97f56';
   const hairCol='#17171a';
 
-  // Legs
   const lLeg=makeMesh(new THREE.CylinderGeometry(0.11,0.1,0.55,10),'#2b3a67');
   lLeg.position.set(-0.16,0.28,0);g.add(lLeg);
   const rLeg=makeMesh(new THREE.CylinderGeometry(0.11,0.1,0.55,10),'#2b3a67');
   rLeg.position.set(0.16,0.28,0);g.add(rLeg);
 
-  // Shoes
   const lShoe=makeMesh(new THREE.BoxGeometry(0.24,0.12,0.34),'#fff');
   lShoe.position.set(-0.16,0.06,0.05);g.add(lShoe);
   const rShoe=makeMesh(new THREE.BoxGeometry(0.24,0.12,0.34),'#fff');
   rShoe.position.set(0.16,0.06,0.05);g.add(rShoe);
 
-  // Torso (shirt)
   const torso=makeMesh(new THREE.CylinderGeometry(0.28,0.34,0.72,14),S.outfit.shirt);
   torso.position.y=0.9;g.add(torso);
 
-  // Backpack
   const pack=makeMesh(new THREE.BoxGeometry(0.46,0.52,0.24),S.outfit.backpack);
   pack.position.set(0,0.92,-0.32);g.add(pack);
 
-  // Arms
   const lArm=makeMesh(new THREE.CylinderGeometry(0.08,0.075,0.52,10),skin);
   lArm.position.set(-0.38,0.92,0);lArm.rotation.z=0.15;g.add(lArm);
   const rArm=makeMesh(new THREE.CylinderGeometry(0.08,0.075,0.52,10),skin);
   rArm.position.set(0.38,0.92,0);rArm.rotation.z=-0.15;g.add(rArm);
 
-  // Head (clean uniform #b97f56 sphere)
   const head=makeMesh(new THREE.SphereGeometry(0.36,24,20),skin,{r:0.55});
   head.position.set(0,1.58,0);g.add(head);
 
-  // Eyes (facing +Z)
   const eyeGeo=new THREE.SphereGeometry(0.042,10,10);
   const lEye=makeMesh(eyeGeo,'#111');lEye.position.set(-0.12,1.61,0.32);g.add(lEye);
   const rEye=makeMesh(eyeGeo,'#111');rEye.position.set(0.12,1.61,0.32);g.add(rEye);
-  // Subtle eye shine
   const shineGeo=new THREE.SphereGeometry(0.015,8,8);
   const lSh=makeMesh(shineGeo,'#fff');lSh.position.set(-0.11,1.625,0.355);g.add(lSh);
   const rSh=makeMesh(shineGeo,'#fff');rSh.position.set(0.13,1.625,0.355);g.add(rSh);
 
-  // Cute smile
   const smile=makeMesh(new THREE.TorusGeometry(0.08,0.016,8,16,Math.PI),'#6b3d28');
   smile.position.set(0,1.5,0.33);smile.rotation.z=Math.PI;g.add(smile);
 
-  // Curly black hair strictly ABOVE, BEHIND, and to the SIDES of head so face is 100% clear
   const hairGroup=new THREE.Group();
   const backCap=makeMesh(new THREE.SphereGeometry(0.37,16,14),hairCol,{r:0.85});
   backCap.position.set(0,1.66,-0.16);
@@ -769,7 +938,6 @@ function buildNelly(){
   });
   g.add(hairGroup);
 
-  // Accessories (bow / cap)
   const bow=makeMesh(new THREE.BoxGeometry(0.28,0.1,0.1),'#ff4fa3');
   bow.position.set(0.24,1.94,0.06);bow.rotation.z=-0.35;g.add(bow);
 
@@ -807,10 +975,9 @@ function buildNPC(data){
   const le=makeMesh(eyeGeo,'#111');le.position.set(-0.1,1.55,0.28);g.add(le);
   const re=makeMesh(eyeGeo,'#111');re.position.set(0.1,1.55,0.28);g.add(re);
 
-  // Floating name label
   const cv=document.createElement('canvas');cv.width=256;cv.height=64;
   const ctx=cv.getContext('2d');
-  ctx.fillStyle='rgba(43,45,66,0.85)';ctx.beginPath();ctx.roundRect(24,8,208,44,18);ctx.fill();
+  ctx.fillStyle='rgba(43,45,66,0.88)';ctx.beginPath();ctx.roundRect(24,8,208,44,18);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='bold 28px Nunito';ctx.textAlign='center';ctx.fillText(data.n,128,40);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
   sp.position.y=2.25;sp.scale.set(2.1,0.52,1);g.add(sp);
@@ -820,7 +987,7 @@ function buildNPC(data){
   return g;
 }
 
-/* ====== BUILD 3D ROOMS & DOORWAYS ====== */
+/* ====== BUILD 3D ROOMS WITH TEXTURES & RICH COLOR DETAILS ====== */
 let doorZones=[];
 let interactables=[];
 let creatures=[];
@@ -834,30 +1001,32 @@ function buildRoom(k){
   const r=ROOMS[k];
   scene.background=new THREE.Color(r.sky);
 
-  // Floor
-  const floor=makeMesh(new THREE.BoxGeometry(16,0.4,12),r.bg,{r:0.85});
-  floor.position.y=-0.2;roomGroup.add(floor);
+  // Textured Floor
+  const floorMat=new THREE.MeshStandardMaterial({map:getFloorTexture(k),roughness:0.85});
+  const floor=makeMesh(new THREE.BoxGeometry(16,0.4,12),floorMat);
+  floor.position.y=-0.2;floor.castShadow=false;roomGroup.add(floor);
 
-  // Back & side walls
-  const wallCol=k==='auditorium'?'#a36b32':k==='cloister'?'#e5e2dc':k==='pabellon'?'#e5dac7':'#ede8de';
-  const back=makeMesh(new THREE.BoxGeometry(16,4.2,0.4),wallCol);
-  back.position.set(0,2,-6);roomGroup.add(back);
+  // Textured Back Wall
+  const backMat=new THREE.MeshStandardMaterial({map:getBackWallTexture(k),roughness:0.85});
+  const back=makeMesh(new THREE.BoxGeometry(16,4.2,0.4),backMat);
+  back.position.set(0,2,-6);back.castShadow=false;roomGroup.add(back);
 
-  const lWall=makeMesh(new THREE.BoxGeometry(0.4,3.4,12),wallCol);
+  // Warm colored side walls
+  const sideCol=k==='auditorium'?'#8c5828':k==='cafeteria'?'#d8d4cb':k==='music_room'?'#3b2f5c':'#d8cfc2';
+  const lWall=makeMesh(new THREE.BoxGeometry(0.4,3.4,12),sideCol);
   lWall.position.set(-8,1.7,0);roomGroup.add(lWall);
-  const rWall=makeMesh(new THREE.BoxGeometry(0.4,3.4,12),wallCol);
+  const rWall=makeMesh(new THREE.BoxGeometry(0.4,3.4,12),sideCol);
   rWall.position.set(8,1.7,0);roomGroup.add(rWall);
 
-  // Room-specific 3D architecture matching the school photos
+  // Room-specific 3D architecture
   if(k==='courtyard'){
-    // Trees & bench
     for(const [tx,tz] of [[-5.5,-3.5],[5.5,-3.5]]){
       const trunk=makeMesh(new THREE.CylinderGeometry(0.25,0.3,2.2,8),'#6d4c2f');
       trunk.position.set(tx,1.1,tz);roomGroup.add(trunk);
       const leaf=makeMesh(new THREE.DodecahedronGeometry(1.3,1),'#3a7d44');
       leaf.position.set(tx,2.9,tz);roomGroup.add(leaf);
     }
-    const bench=makeMesh(new THREE.BoxGeometry(2.4,0.5,0.7),'#b07d4a');
+    const bench=makeMesh(new THREE.BoxGeometry(2.4,0.5,0.7),'#a66e38');
     bench.position.set(-3.5,0.25,2.5);roomGroup.add(bench);
     if(!F('id')){
       const idCard=makeMesh(new THREE.BoxGeometry(0.45,0.3,0.08),'#ffd166');
@@ -865,7 +1034,6 @@ function buildRoom(k){
       idCard.userData={type:'spot',label:'Student ID',action:()=>{flag('id');item('student_id');pts(5);idCard.visible=false;}};
       roomGroup.add(idCard);interactables.push(idCard);
     }
-    // Max the golden dog
     const dog=new THREE.Group();
     const db=makeMesh(new THREE.BoxGeometry(0.5,0.35,0.85),'#c68642');db.position.y=0.35;dog.add(db);
     const dh=makeMesh(new THREE.SphereGeometry(0.22,12,10),'#d49552');dh.position.set(0,0.55,0.45);dog.add(dh);
@@ -884,37 +1052,35 @@ function buildRoom(k){
       }
     }
   }else if(k==='cloister'){
-    for(let i=-2;i<=2;i++){
-      const arch=makeMesh(new THREE.BoxGeometry(0.6,3.2,0.6),'#c9a66b');
-      arch.position.set(i*2.8,1.6,-5.5);roomGroup.add(arch);
-    }
-    const bed=makeMesh(new THREE.BoxGeometry(6,0.25,2.4),'#6f9a4c');
+    const bed=makeMesh(new THREE.BoxGeometry(6,0.25,2.4),'#5c8d3e');
     bed.position.set(0,0.12,1.5);roomGroup.add(bed);
-    const statue=makeMesh(new THREE.CylinderGeometry(0.35,0.45,2.1,10),'#cfcbc0');
+    const statue=makeMesh(new THREE.CylinderGeometry(0.35,0.45,2.1,10),'#b8b4aa');
     statue.position.set(0,1.2,1.5);roomGroup.add(statue);
   }else if(k==='courts'){
-    const blueC=makeMesh(new THREE.BoxGeometry(6.5,0.06,6.5),'#5689b8');
+    const blueC=makeMesh(new THREE.BoxGeometry(6.5,0.06,6.5),'#4a7fb0');
     blueC.position.set(-3.6,0.03,0.5);roomGroup.add(blueC);
-    const redC=makeMesh(new THREE.BoxGeometry(6.5,0.06,6.5),'#a8645a');
+    const redC=makeMesh(new THREE.BoxGeometry(6.5,0.06,6.5),'#a65d53');
     redC.position.set(3.6,0.03,0.5);roomGroup.add(redC);
   }else if(k==='pabellon'){
-    const greenC=makeMesh(new THREE.BoxGeometry(11,0.06,7),'#639c80');
+    const greenC=makeMesh(new THREE.BoxGeometry(11,0.06,7),'#548f73');
     greenC.position.set(0,0.03,0.8);roomGroup.add(greenC);
     const net=makeMesh(new THREE.BoxGeometry(3.2,0.9,0.12),'#ffffff');
     net.position.set(0,0.8,-1);roomGroup.add(net);
   }else if(k==='cafeteria'){
-    const counter=makeMesh(new THREE.BoxGeometry(9,1.1,1.1),'#aeb6bf');
+    const counter=makeMesh(new THREE.BoxGeometry(9,1.1,1.1),'#7e8894',{m:0.35,r:0.4});
     counter.position.set(0,0.55,-3.2);roomGroup.add(counter);
+    const topStrip=makeMesh(new THREE.BoxGeometry(9.1,0.1,1.2),'#cbd2d9',{m:0.5,r:0.25});
+    topStrip.position.set(0,1.12,-3.2);roomGroup.add(topStrip);
     for(const tx of [-4.5,4.5]){
-      const tbl=makeMesh(new THREE.BoxGeometry(2.2,0.75,1.6),'#ffffff');
+      const tbl=makeMesh(new THREE.BoxGeometry(2.2,0.75,1.6),'#d66d5c');
       tbl.position.set(tx,0.38,2.2);roomGroup.add(tbl);
     }
   }else if(k==='library'){
     for(let i=-1;i<=1;i++){
-      const shelf=makeMesh(new THREE.BoxGeometry(2.6,2.8,0.8),'#7d4b2a');
+      const shelf=makeMesh(new THREE.BoxGeometry(2.6,2.8,0.8),'#6e3f20');
       shelf.position.set(i*3.6,1.4,-4.5);roomGroup.add(shelf);
     }
-    const tbl=makeMesh(new THREE.BoxGeometry(3.4,0.75,1.6),'#c9935f');
+    const tbl=makeMesh(new THREE.BoxGeometry(3.4,0.75,1.6),'#b8824e');
     tbl.position.set(0,0.38,1.8);roomGroup.add(tbl);
   }else if(k==='art_room'){
     if(!F('paint_yellow')){
@@ -930,11 +1096,11 @@ function buildRoom(k){
       roomGroup.add(pb);interactables.push(pb);
     }
   }else if(k==='music_room'){
-    const stage=makeMesh(new THREE.BoxGeometry(10,0.5,2.8),'#b5702f');
+    const stage=makeMesh(new THREE.BoxGeometry(10,0.5,2.8),'#9e5e26');
     stage.position.set(0,0.25,-4);roomGroup.add(stage);
   }
 
-  // Fluttering ambient creature (owl mascot)
+  // Fluttering ambient owl mascot
   const owl=makeMesh(new THREE.SphereGeometry(0.24,10,10),'#fde047');
   owl.position.set(0,3.2,-1);
   owl.userData={type:'owl',phase:0};
@@ -943,13 +1109,13 @@ function buildRoom(k){
   // Collectible Star
   const stKey='star_'+k;
   if(!F(stKey)){
-    starMesh=makeMesh(new THREE.OctahedronGeometry(0.35,0),'#ffd166',{m:0.4,r:0.2});
+    starMesh=makeMesh(new THREE.OctahedronGeometry(0.35,0),'#f59e0b',{m:0.4,r:0.2});
     starMesh.position.set(5.5,1.1,3.5);
     starMesh.userData={key:stKey};
     roomGroup.add(starMesh);
   }
 
-  // Glowing physical walk-through Doorways
+  // Glowing Doorways
   const doorDefs={
     up:{x:0,z:-5.3,spawn:[0,4.1],rot:0},
     down:{x:0,z:5.3,spawn:[0,-4.1],rot:0},
@@ -963,7 +1129,6 @@ function buildRoom(k){
     pad.rotation.y=df.rot;
     roomGroup.add(pad);
 
-    // Floating door label
     const cv=document.createElement('canvas');cv.width=256;cv.height=64;
     const ctx=cv.getContext('2d');
     ctx.fillStyle='#0095f6';ctx.beginPath();ctx.roundRect(12,8,232,48,14);ctx.fill();
@@ -975,7 +1140,6 @@ function buildRoom(k){
     doorZones.push({side,target,x:df.x,z:df.z,spawn:df.spawn});
   }
 
-  // NPCs in this room
   NPC_DATA.filter(n=>n.r===k).forEach(d=>{
     const m=buildNPC(d);
     roomGroup.add(m);
@@ -995,7 +1159,6 @@ function goRoom(to,sx=0,sz=3.2){
   beep(600,.06);save();
 }
 
-/* ====== MINIMAP ====== */
 function renderMinimap(){
   const g=$('#minimap-grid');if(!g)return;
   g.innerHTML='';
@@ -1017,7 +1180,6 @@ function renderMinimap(){
   $('#mm-pct').textContent=Math.round((doneCount/total)*100)+'%';
 }
 
-/* ====== UI BUTTONS & CONTROLS ====== */
 $('#btn-map').onclick=()=>{
   showModal(`<h2>🗺 School Map — Click any room to travel!</h2>
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px">
@@ -1073,7 +1235,6 @@ window.addEventListener('resize',()=>{
   renderer.setSize(window.innerWidth,window.innerHeight);
 });
 
-/* ====== MAIN GAME LOOP ====== */
 const clock=new THREE.Clock();
 let walkTime=0,doorCooldown=0;
 
@@ -1083,7 +1244,6 @@ function animate(){
   const t=clock.elapsedTime;
   if(doorCooldown>0)doorCooldown-=dt;
 
-  // Player movement
   if(!locked&&$('#dlg').hidden&&$('#modal').hidden){
     const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     const dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
@@ -1108,7 +1268,6 @@ function animate(){
     }
     player.position.set(S.x,moving?Math.abs(Math.sin(walkTime))*0.06:0,S.z);
 
-    // Door transition
     if(doorCooldown<=0){
       for(const d of doorZones){
         if(Math.hypot(S.x-d.x,S.z-d.z)<1.25){
@@ -1120,7 +1279,6 @@ function animate(){
     }
   }
 
-  // NPC patrolling
   roomNPCs.forEach(npc=>{
     if(npc.userData.patrol){
       const p=t*0.7+npc.userData.phase;
@@ -1129,7 +1287,6 @@ function animate(){
     }
   });
 
-  // Creatures animation
   creatures.forEach(c=>{
     if(c.userData.type==='owl'){
       c.position.x=Math.sin(t*1.1)*3.5;
@@ -1141,7 +1298,6 @@ function animate(){
     }
   });
 
-  // Collectible star spin & pickup
   if(starMesh&&starMesh.visible){
     starMesh.rotation.y=t*2;
     starMesh.position.y=1.1+Math.sin(t*3)*0.15;
@@ -1152,7 +1308,6 @@ function animate(){
     }
   }
 
-  // Find nearest interactable
   nearTarget=null;
   let best=2.6;
   interactables.forEach(obj=>{
@@ -1169,7 +1324,6 @@ function animate(){
     pr.hidden=true;
   }
 
-  // Smooth third-person follow camera
   camera.position.x+=(S.x*0.65-camera.position.x)*0.08;
   camera.position.z+=(S.z+9.2-camera.position.z)*0.08;
   camera.position.y+=(6.2-camera.position.y)*0.08;
@@ -1178,7 +1332,6 @@ function animate(){
   renderer.render(scene,camera);
 }
 
-/* ====== BOOT ====== */
 function boot(){
   loadLocal();
   if(!ROOMS[S.room])S.room='courtyard';
