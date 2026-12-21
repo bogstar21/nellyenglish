@@ -15,7 +15,7 @@ const pool = new Pool({
 });
 const app = express();
 app.use(express.json({ limit: "100kb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(__dirname));
 
 // very simple brute-force limiter: 10 tries per 10 minutes per IP
 const tries = new Map();
